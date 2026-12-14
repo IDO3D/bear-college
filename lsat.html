@@ -79,6 +79,11 @@ main{flex:1;display:flex;min-height:0}
 #hltb .y{background:#FDE047;color:#422006}
 #hltb .p{background:#F9A8D4;color:#500724}
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.pw-bg{z-index:80;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));overflow-y:auto}
+.pw{max-width:400px}.pw-h{font-size:22px;letter-spacing:-.02em;margin:6px 0 8px}.pw-p{margin:0 0 12px;color:var(--ink2,inherit);line-height:1.5}
+.pw-l{margin:0 0 14px;padding-left:18px;line-height:1.7}.pw-price{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.pw-price b{font-size:28px;letter-spacing:-.02em}.pw-price em{font-style:normal;opacity:.7;font-size:13px;flex-basis:100%}
+.pw-acts{display:flex;gap:10px}.pw-acts>*{flex:1;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
 .modal{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .modal h3{margin:0 0 8px;font-size:19px}
 .modal p{margin:0 0 6px;color:var(--ink2);line-height:1.5;font-size:14.5px}
@@ -1142,6 +1147,33 @@ function loadDr(){try{const v=JSON.parse(localStorage.getItem(DKEY)||"[]");if(Ar
 function saveDr(d){const l=loadDr();l.unshift(d);dmem=l;try{localStorage.setItem(DKEY,JSON.stringify(l.slice(0,500)))}catch(_){}}
 const TYPE_IC={"Flaw in the Reasoning":"🔍","Strengthen":"📈","Weaken":"📉","Necessary Assumption":"🧩","Must Be True / Inference":"🔗","Parallel Reasoning":"🪞","RC · Main Point":"🎯","RC · Author’s Attitude":"🎭","RC · Inference / Detail":"🔎","RC · Application":"🛠️"};
 const TYPES=[...new Set(SETS[0].Q.map(q=>q.type))];
+/* ── Bear College Pro: Mock 1 and 3 drills are free; Pro unlocks every mock and drill ── */
+const FREE_DRILLS=3,SB_URL="https://lbcqhiukzcabbowgrrux.supabase.co",SB_KEY="sb_publishable_3vWhhgpx7HnnfpwFPY_I9g_8_6OBBtP";
+let PRO=(()=>{try{const c=JSON.parse(localStorage.getItem("bc-pro")||"null"),ses=JSON.parse(localStorage.getItem("sb-lbcqhiukzcabbowgrrux-auth-token")||"null");return !!(c&&c.pro&&ses&&ses.user&&c.uid===ses.user.id)}catch(_){return false}})();
+function locked(kind,v){if(PRO)return false;if(kind==="mock")return v!==1;if(kind==="drill")return TYPES.indexOf(v)>=FREE_DRILLS;return false}
+async function checkPro(){
+  try{
+    const ses=JSON.parse(localStorage.getItem("sb-lbcqhiukzcabbowgrrux-auth-token")||"null");
+    if(!ses||!ses.access_token||!ses.user)return;
+    if(ses.expires_at&&ses.expires_at*1000<Date.now())return; /* the main app refreshes sessions; keep the cached answer */
+    const r=await fetch(SB_URL+"/rest/v1/entitlements?select=plan&user_id=eq."+encodeURIComponent(ses.user.id),{headers:{apikey:SB_KEY,Authorization:"Bearer "+ses.access_token}});
+    if(!r.ok)return;
+    const rows=await r.json(),pro=!!(rows[0]&&rows[0].plan==="pro");
+    try{localStorage.setItem("bc-pro",JSON.stringify({uid:ses.user.id,pro,ts:Date.now()}))}catch(_){}
+    if(pro!==PRO){PRO=pro;if(!S&&!DR)startScreen()}
+  }catch(_){}
+}
+function paywall(what){
+  closePaywall();
+  const d=document.createElement("div");d.className="modal-bg pw-bg";d.id="paywall";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Bear College Pro");
+  d.innerHTML=`<div class="modal pw"><div class="mono dim">BEAR COLLEGE PRO</div><h3 class="pw-h">Unlock the full LSAT Lab</h3>
+  <p class="pw-p">${esc(what)} is part of Pro. You keep Mock 1 and three skill drills free.</p>
+  <ul class="pw-l"><li>All mocks, timed and untimed</li><li>All ${TYPES.length} skill drills with explanations</li><li>Compare unlimited schools and export your plan as a PDF</li></ul>
+  <div class="pw-price"><b>$49.99</b><span>/year</span><em>or $6.99/month · cancel anytime</em></div>
+  <div class="acts pw-acts"><button class="b-ghost" data-act="pwclose">Not now</button><a class="b-pri" href="/?pro=open">See Pro</a></div></div>`;
+  document.body.appendChild(d);
+}
+function closePaywall(){const o=document.getElementById("paywall");if(o)o.remove()}
 const ic=t=>TYPE_IC[t]||"📘";
 const todayDr=()=>loadDr().filter(d=>dayKey(d.ts)===dayKey(Date.now())).length;
 function goals(att){
@@ -1164,6 +1196,7 @@ function renderHome(){
   const att=loadAtt(),mist=mistakeList(),xp=totalXP(att),lv=levelInfo(xp),sk=streakInfo(att);
   const best=att.reduce((m,a)=>Math.max(m,a.scaled),0),latest=att[0]?att[0].scaled:null,prev=att[1]?att[1].scaled:null;
   if(!userPicked){const g=suggest();pickedLR=g.lr;pickedRC=g.rc}
+  if(locked("mock",pickedLR)||locked("mock",pickedRC)){pickedLR=pickedRC=1}
   const hr=new Date().getHours(),greet=hr<5?"Still up?":hr<12?"Good morning.":hr<18?"Good afternoon.":"Good evening.";
   const G=goals(att),gd=G.filter(g=>g.ok).length,R=30,C=2*Math.PI*R;
   const days=new Set(att.map(a=>dayKey(a.ts)).concat(loadDr().map(d=>dayKey(d.ts)))),segs=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);segs.push({on:days.has(dayKey(d)),today:i===0})}
@@ -1200,9 +1233,9 @@ function renderPractice(){
   <div class="mono dim">PRACTICE</div><h1 class="g-h">Pick what to sharpen.</h1>
   <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="psearch" placeholder="Search skills or mocks" autocomplete="off"></label>
   <div class="sec-h"><span>Skill drills</span><em class="mono dim">INSTANT FEEDBACK</em></div>
-  <div class="cat">${TYPES.map(t=>{const v=st(t),p=v.n?Math.round(v.c/v.n*100):null;return `<button class="tile cat-t ${p==null?"new":""}" data-act="drill" data-type="${esc(t)}" data-key="${esc(t.toLowerCase())}"><span class="cic">${ic(t)}</span><b>${esc(t.replace("RC · ",""))}</b><span class="mono dim">${t.startsWith("RC")?"READING":"LOGICAL"} · 3 Q</span><div class="sbar"><i style="width:${p||0}%"></i></div><em>${p==null?"New":p+"% · "+mastLabel(v)}</em></button>`}).join("")}</div>
+  <div class="cat">${TYPES.map(t=>{const v=st(t),p=v.n?Math.round(v.c/v.n*100):null;return `<button class="tile cat-t ${p==null?"new":""}" data-act="drill" data-type="${esc(t)}" data-key="${esc(t.toLowerCase())}"><span class="cic">${ic(t)}</span><b>${esc(t.replace("RC · ",""))}</b><span class="mono dim">${t.startsWith("RC")?"READING":"LOGICAL"} · 3 Q</span><div class="sbar"><i style="width:${p||0}%"></i></div><em>${locked("drill",t)?"🔒 Pro":p==null?"New":p+"% · "+mastLabel(v)}</em></button>`}).join("")}</div>
   <div class="sec-h"><span>Full mocks</span><em class="mono dim">10 QUESTIONS · 22 MIN</em></div>
-  <div class="mlist">${SETS.map(s=>{const b=bestFor(s.id);return `<button class="tile mrow2" data-act="mock" data-i="${s.id}" data-key="mock ${s.id} ${esc(s.topic.toLowerCase())}"><span class="mnum">${s.id}</span><div><b>Mock ${s.id}</b><span>${esc(s.topic)}</span></div><em class="mono">${b?"BEST "+b:"NEW"}</em><span class="chev">›</span></button>`}).join("")}</div>
+  <div class="mlist">${SETS.map(s=>{const b=bestFor(s.id);return `<button class="tile mrow2" data-act="mock" data-i="${s.id}" data-key="mock ${s.id} ${esc(s.topic.toLowerCase())}"><span class="mnum">${s.id}</span><div><b>Mock ${s.id}</b><span>${esc(s.topic)}</span></div><em class="mono">${locked("mock",s.id)?"🔒 PRO":b?"BEST "+b:"NEW"}</em><span class="chev">›</span></button>`}).join("")}</div>
   <details class="tile fold"><summary>Tools and tips</summary><p class="note" style="margin:0 0 8px">Select text to highlight it. Tap ✕ to cross out an answer. Flag a question to come back to it. Tap the timer to hide it. Aa changes text size.</p></details>
   ${tabbar()}</div>`;
 }
@@ -1509,9 +1542,10 @@ document.addEventListener("click",e=>{
   const a=el.dataset.act,i=+el.dataset.i;
   if(a==="back"){backAct();return}
   if(a==="tab"){TAB=el.dataset.t;DR=null;startScreen();window.scrollTo(0,0);return}
-  if(a==="mock"){deeper();MOCK=i;TAB="mock";startScreen();window.scrollTo(0,0);return}
-  if(a==="mstart"){pickedLR=pickedRC=MOCK;userPicked=true;S=fresh(el.dataset.mode,MOCK,MOCK);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0);return}
-  if(a==="drill"){startDrill(el.dataset.type);return}
+  if(a==="pwclose"){closePaywall();return}
+  if(a==="mock"){if(locked("mock",i)){paywall("Mock "+i);return}deeper();MOCK=i;TAB="mock";startScreen();window.scrollTo(0,0);return}
+  if(a==="mstart"){if(locked("mock",MOCK)){paywall("Mock "+MOCK);return}pickedLR=pickedRC=MOCK;userPicked=true;S=fresh(el.dataset.mode,MOCK,MOCK);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0);return}
+  if(a==="drill"){if(locked("drill",el.dataset.type)){paywall(el.dataset.type.replace("RC · ","")+" drills");return}startDrill(el.dataset.type);return}
   if(a==="dpick"&&DR){drillPick(i);return}
   if(a==="dnext"&&DR){DR.i++;DR.pick=null;if(DR.i>=DR.items.length)DR.done=true;renderDrill();window.scrollTo(0,0);return}
   if(a==="dagain"&&DR){startDrill(DR.type);return}
@@ -1521,7 +1555,7 @@ document.addEventListener("click",e=>{
   if(a==="viewatt"){const at=loadAtt().find(x=>x.id===i);if(at)viewAttempt(at);return}
   if(a==="mistakes"){openMistakes();return}
   if(a==="clear"){if(el.dataset.sure){mem=[];try{localStorage.removeItem(KEY)}catch(_){}startScreen()}else{el.dataset.sure="1";el.textContent="Click again to delete all attempts"}return}
-  if(a==="start"){S=fresh(el.dataset.mode,pickedLR,pickedRC);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0)}
+  if(a==="start"){if(locked("mock",pickedLR)||locked("mock",pickedRC)){paywall(mockLabel(pickedLR,pickedRC));return}S=fresh(el.dataset.mode,pickedLR,pickedRC);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0)}
   else if(!S)return;
   else if(a==="pick"){if(e.target.closest(".xb"))return;S.ans[S.cur]=S.ans[S.cur]===i?null:i;renderTest()}
   else if(a==="elim"){e.stopPropagation();S.elim[S.cur][i]=!S.elim[S.cur][i];renderTest()}
@@ -1604,6 +1638,7 @@ function unwrap(range,zone){
   });
 }
 startScreen();
+checkPro();
 </script>
 </body>
 </html>
