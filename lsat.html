@@ -688,9 +688,43 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
 html{background:#070A11;min-height:100%}
 html[data-theme=light]{background:#EEF3FA}
 body{min-height:100vh;min-height:100dvh}
+
+/* back bar + compact score */
+.backbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;margin:0 -18px 14px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);border-bottom:1px solid var(--line2)}
+.dash2 .backbar{margin:0 -14px 14px;padding-left:14px;padding-right:14px}
+.bb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass);border:1px solid var(--hair);color:var(--ink)}
+.bb:active{transform:scale(.94)}
+.bbt{min-width:0}.bbt b{display:block;font-size:16px;font-weight:600}.bbt span{display:block;font-size:12.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res{padding-top:0}
+.hero.sc2{display:block;padding:18px 20px;border-radius:22px}
+.scrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sc2 .score{font-size:56px;font-weight:300;letter-spacing:-.04em;line-height:.95;display:flex;align-items:baseline;gap:6px}
+.sc2 .score small{display:inline;font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none;color:rgba(255,255,255,.6);margin:0}
+.sci{text-align:right}.sci b{font-size:26px;font-weight:400;letter-spacing:-.02em}.sci b span{font-size:15px;color:rgba(255,255,255,.6)}
+.sci small{display:block;font-size:12.5px;color:rgba(255,255,255,.6)}
+.sc2 .msg{margin-top:12px;font-size:14.5px;color:#DCE9FF;line-height:1.45}
+.sc2 .fine{margin-top:6px;font-size:11.5px;color:rgba(255,255,255,.5)}
+@keyframes slidein{from{opacity:.4;transform:translateX(-18px)}to{opacity:1;transform:none}}
+#app.slidein>*>:not(.tabbar):not(.ctabar):not(.backbar){animation:slidein .28s var(--ease) both}
+@media(max-width:820px){.res{padding-left:12px;padding-right:12px}.backbar{margin:0 -12px 12px;padding-left:12px;padding-right:12px}.dash2 .backbar{margin:0 -12px 12px}}
+
+/* never cut off: status-bar scrim, solid sticky headers, bottom bars reserve their space */
+:root{--cta-h:76px;--tab-h:76px}
+.sbar-scrim{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:40;pointer-events:none}
+.dtop{position:sticky;top:0;z-index:20;margin:0 -14px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--bg);border-bottom:1px solid var(--line2)}
+.backbar{background:var(--bg)}
+.ctabar{left:0!important;right:0!important;margin:0!important;width:auto!important;bottom:0!important;padding:14px max(14px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:linear-gradient(to top,var(--bg) 72%,transparent);display:flex;gap:10px;justify-content:center}
+.ctabar>*{max-width:420px}
+.has-cta .ctabar{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))!important;padding-bottom:10px;background:linear-gradient(to top,var(--bg) 60%,transparent)}
+.has-tabs{padding-bottom:calc(var(--tab-h) + 40px + env(safe-area-inset-bottom))!important}
+.has-cta{padding-bottom:calc(var(--tab-h) + var(--cta-h) + 40px + env(safe-area-inset-bottom))!important}
+.drill{padding-bottom:calc(var(--cta-h) + 48px + env(safe-area-inset-bottom))!important}
+.res{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
+@media(max-width:820px){.dtop{margin:0 -12px;padding-left:12px;padding-right:12px}}
 </style>
 </head>
 <body>
+<div class="sbar-scrim" aria-hidden="true"></div>
 <div id="app"></div>
 <div id="hltb"><button class="y" data-hl="y">Yellow</button><button class="p" data-hl="p">Pink</button><button data-hl="x">Clear</button></div>
 <script>
@@ -1180,7 +1214,7 @@ function renderMock(){
   const s=SETS[MOCK-1],att=loadAtt(),mine=att.filter(a=>a.set===MOCK&&(a.rcSet||a.set)===MOCK),best=mine.reduce((m,a)=>Math.max(m,a.scaled),0);
   const rows=s.Q.map(q=>{const r=lastResult(MOCK,q),pv=(q.sec==="LR"?q.stem[0]:q.ask);return `<div class="tile syl ${r||""}"><span class="sc">${r==="ok"?"✓":r==="no"?"✕":q.id+1}</span><div><span class="mono dim">${q.sec==="LR"?"LOGICAL":"READING"} · Q${q.id+1}</span><b>${esc(q.type.replace("RC · ",""))}</b><span class="pv">${esc(pv.length>90?pv.slice(0,88)+"…":pv)}</span></div></div>`}).join("");
   $("#app").innerHTML=`<div class="dash2 has-tabs has-cta">
-  <button class="b-ghost sm back" data-act="tab" data-t="practice">← Practice</button>
+  ${backbar("Mock "+MOCK,"Syllabus and start")}
   <section class="tile mhero"><div class="mono dim">MOCK ${MOCK}</div><div class="big-t">${esc(s.topic.split(", ")[0])}</div><div class="sub">${esc(s.topic.split(", ").slice(1).join(" · "))}</div>
    <div class="chips2"><span>6 Logical</span><span>4 Reading</span><span>22 min</span><span>${best?"Best "+best:"Not taken yet"}</span></div></section>
   <div class="sec-h"><span>Syllabus</span><em class="mono dim">${mine.length?"FROM YOUR LAST TRY":"10 QUESTIONS"}</em></div>
@@ -1206,7 +1240,25 @@ function renderProgress(){
    <p class="note">Saved in this browser only. Clearing site data removes them.</p></details>`:""}
   ${tabbar()}</div>`;
 }
-function startDrill(type){
+function backbar(t,sub){return `<div class="backbar"><button class="bb" data-act="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="bbt"><b>${esc(t)}</b>${sub?`<span>${esc(sub)}</span>`:""}</div></div>`}
+function deeper(){try{history.pushState({lsat:1},"")}catch(_){}}
+function canBack(){return !!(DR||(S&&(S.screen==="results"||S.screen==="mistakes"))||TAB!=="home")}
+function goBack(){
+  if(S&&S.screen==="test"){deeper();return}
+  if(DR){DR=null;TAB="practice"}
+  else if(S&&(S.screen==="results"||S.screen==="mistakes")){clearInterval(S.tick);S=null}
+  else if(TAB==="mock")TAB="practice";
+  else if(TAB!=="home")TAB="home";
+  else return;
+  startScreen();window.scrollTo(0,0);document.getElementById("app").classList.remove("slidein");void document.getElementById("app").offsetWidth;document.getElementById("app").classList.add("slidein");
+}
+function backAct(){if(history.state&&history.state.lsat){try{history.back();return}catch(_){}}goBack()}
+addEventListener("popstate",()=>goBack());
+(function(){let sx=0,sy=0,st=0,ok=false;
+ addEventListener("touchstart",e=>{const t=e.touches[0];ok=e.touches.length===1&&!(S&&S.screen==="test")&&!e.target.closest(".pills,input,textarea,.segs");sx=t.clientX;sy=t.clientY;st=Date.now()},{passive:true});
+ addEventListener("touchend",e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dx>80&&dy<dx*.5&&Date.now()-st<700&&canBack()&&!String(getSelection()))backAct()},{passive:true});
+})();
+function startDrill(type){if(!DR)deeper();
   const items=[];SETS.forEach(s=>s.Q.forEach(q=>{if(q.type===type)items.push({s,q})}));
   DR={type,items,i:0,pick:null,right:0,done:false,xp:0};S=null;renderDrill();window.scrollTo(0,0);
 }
@@ -1345,19 +1397,19 @@ const GEN_PROMPT=`Create a new case set for my Bear College LSAT diagnostic mini
 function showResults(){
   clearInterval(S.tick);
   const r=score(),att={id:Date.now(),ts:Date.now(),set:S.set,rcSet:S.rcSet,mode:S.mode,ans:S.ans.slice(),correct:r.correct,lr:r.lr,rc:r.rc,scaled:SCALE[r.correct]};
-  const before=loadAtt();saveAtt(att);const after=loadAtt();
+  const before=loadAtt();saveAtt(att);deeper();const after=loadAtt();
   const prev=before[0],lvB=levelInfo(totalXP(before)).n,lvA=levelInfo(totalXP(after));
   const nb=badgeIds(after).filter(id=>!badgeIds(before).includes(id)).map(id=>BADGES.find(b=>b.id===id));
   S.rew={xp:xpOf(att),streak:streakInfo(after).cur,delta:prev?att.scaled-prev.scaled:null,nb,lvUp:lvA.n>lvB?lvA:null,pb:before.length&&att.scaled>Math.max(...before.map(a=>a.scaled)),first:!before.length};
   S.anim=true;S.attempt=att;S.screen="results";S.modal=null;S.rv=0;rerender();window.scrollTo(0,0);
 }
-function viewAttempt(att){
+function viewAttempt(att){deeper();
   CS=compose(att.set,att.rcSet);
   S={screen:"results",mode:att.mode,set:att.set,rcSet:att.rcSet||att.set,ans:att.ans.slice(),rv:0,tick:null,attempt:att};
   rerender();window.scrollTo(0,0);
 }
 function openMistakes(){
-  const list=mistakeList();if(!list.length)return;
+  const list=mistakeList();if(!list.length)return;deeper();
   S={screen:"mistakes",mist:list,rv:0,tick:null};rerender();window.scrollTo(0,0);
 }
 function rerender(){S.screen==="mistakes"?renderMistakes():renderResults()}
@@ -1393,8 +1445,8 @@ function renderResults(){
   const q=CS.Q[S.rv],mine=S.ans[q.id];
   const pills=CS.Q.map(x=>`<button class="rvpill ${r.ok[x.id]?"ok":"no"} ${S.rv===x.id?"cur":""}" data-act="rv" data-i="${x.id}">${x.id+1}</button>`).join("");
   $("#app").innerHTML=`<div class="res">
-   <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-act="home">← All attempts</button><span style="color:var(--ink3);font-size:13px">${mockLabel(S.set,S.rcSet)} · ${S.mode==="timed"?"Timed":"Untimed"} · ${att?dstr(att.ts):""} · saved on this device</span></div>
-   <div class="hero"><div class="score"><small>Estimated scaled score</small><span id="sc">${S.anim?120:est}</span></div><div><div style="font-size:18px;font-weight:700">${r.correct} of 10 correct${r.un?` · ${r.un} unanswered`:""}</div><div class="msg">${r.correct>=8?"Strong work. Your reasoning is holding up under pressure.":r.correct>=5?"You are building momentum. The review below shows exactly where the next points are.":"That is what a diagnostic is for. Each miss below tells you what to practice next."}</div><div style="color:#CBD5E1;margin-top:6px;line-height:1.55;font-size:14px">Rough estimate on the 120–180 scale from ten questions. Use it to spot patterns, not to predict a real score.</div></div></div>
+   ${backbar("Results",`${mockLabel(S.set,S.rcSet)} · ${S.mode==="timed"?"Timed":"Untimed"}${att?" · "+dstr(att.ts):""}`)}
+   <div class="hero sc2"><div class="scrow"><div class="score"><span id="sc">${S.anim?120:est}</span><small>est. /180</small></div><div class="sci"><b>${r.correct}<span>/10</span></b><small>correct${r.un?` · ${r.un} skipped`:""}</small></div></div><div class="msg">${r.correct>=8?"Strong work under pressure.":r.correct>=5?"Building momentum. Your next points are in the review below.":"That’s what a diagnostic is for. Each miss shows what to practice."}</div><div class="fine">Rough estimate from 10 questions, not a real LSAT score.</div></div>
    ${rewardsHTML()}
    <div class="grid2">
     <div class="card"><b>By section</b><table style="margin-top:8px"><tr><td>Logical Reasoning</td><td style="width:60px">${r.lr}/6</td><td style="width:110px"><div class="bar"><i style="width:${r.lr/6*100}%"></i></div></td></tr><tr><td>Reading Comprehension</td><td>${r.rc}/4</td><td><div class="bar"><i style="width:${r.rc/4*100}%"></i></div></td></tr></table></div>
@@ -1438,7 +1490,7 @@ function renderMistakes(){
   const worst=Object.entries(stats).filter(([,v])=>v.n-v.c>0).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,3).map(([k,v])=>`${k} (${v.c}/${v.n})`);
   const pills=list.map((x,i)=>`<button class="rvpill no ${S.rv===i?"cur":""}" data-act="rv" data-i="${i}">${i+1}</button>`).join("");
   $("#app").innerHTML=`<div class="res">
-   <div style="margin-bottom:12px"><button class="btn" data-act="home">← All attempts</button></div>
+   ${backbar("Mistakes",`${list.length} question${list.length>1?"s":""} to learn`)}
    <div class="hero" style="grid-template-columns:1fr"><div><div style="font-size:22px;font-weight:800">${list.length} question${list.length>1?"s":""} to learn</div><div style="color:#CBD5E1;margin-top:6px;line-height:1.55;font-size:14px">Every question you missed or skipped in your latest attempt at it, across all saved attempts. Get one right on a later attempt and it drops off this list.${worst.length?`<br>Weakest types so far: <b style="color:#fff">${esc(worst.join(" · "))}</b>`:""}</div></div></div>
    <div class="grid2"><div class="card" style="grid-column:1/-1"><b>Accuracy by question type, all attempts</b><table style="margin-top:8px">${typeTable(stats)}</table></div></div>
    <h2>Review your mistakes</h2>
@@ -1455,8 +1507,9 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");
   if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;
+  if(a==="back"){backAct();return}
   if(a==="tab"){TAB=el.dataset.t;DR=null;startScreen();window.scrollTo(0,0);return}
-  if(a==="mock"){MOCK=i;TAB="mock";startScreen();window.scrollTo(0,0);return}
+  if(a==="mock"){deeper();MOCK=i;TAB="mock";startScreen();window.scrollTo(0,0);return}
   if(a==="mstart"){pickedLR=pickedRC=MOCK;userPicked=true;S=fresh(el.dataset.mode,MOCK,MOCK);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0);return}
   if(a==="drill"){startDrill(el.dataset.type);return}
   if(a==="dpick"&&DR){drillPick(i);return}
