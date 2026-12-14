@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LSAT Diagnostic Mini-Test · Bear College</title>
+<style>
+:root{--bg:#F1F5F9;--panel:#FFFFFF;--ink:#0F172A;--ink2:#334155;--ink3:#64748B;--line:#CBD5E1;--line2:#E2E8F0;--blue:#1D4ED8;--blue-soft:#DBEAFE;--green:#15803D;--green-soft:#DCFCE7;--red:#B91C1C;--red-soft:#FEE2E2;--amber:#B45309;--amber-soft:#FEF3C7;--fs:17px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{min-height:100%;display:flex;flex-direction:column}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top .title{font-weight:700;font-size:14px;letter-spacing:.01em}
+.top .sec{font-size:12.5px;color:#CBD5E1}
+.top .sp{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;min-width:64px;text-align:center;background:#1E293B;border-radius:8px;padding:5px 10px}
+.timer.low{background:#7F1D1D;color:#FECACA}
+.tbtn{background:#1E293B;border:1px solid #334155;color:#E2E8F0;border-radius:8px;padding:6px 11px;font-size:12.5px;font-weight:600}
+.tbtn:hover{background:#334155}
+.tbtn.on{background:#2563EB;border-color:#2563EB;color:#fff}
+.sizes{display:flex;gap:0}
+.sizes .tbtn{border-radius:0}
+.sizes .tbtn:first-child{border-radius:8px 0 0 8px}
+.sizes .tbtn:last-child{border-radius:0 8px 8px 0}
+.submit{background:#fff;color:var(--ink);border:0;border-radius:8px;padding:7px 14px;font-weight:700;font-size:13px}
+.submit:hover{background:#E2E8F0}
+main{flex:1;display:flex;min-height:0}
+.single{max-width:820px;margin:0 auto;padding:26px 20px 110px;width:100%}
+.split{display:grid;grid-template-columns:1fr 1fr;width:100%;height:calc(100vh - 112px)}
+.pane{overflow:auto;padding:24px 26px 110px}
+.pane.left{background:var(--panel);border-right:1px solid var(--line)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.qmeta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.qnum{font-weight:800;font-size:13px;background:var(--ink);color:#fff;border-radius:6px;padding:3px 9px}
+.qtype{font-size:12px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.flag{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.flag.on{background:var(--amber-soft);border-color:#F59E0B;color:var(--amber)}
+.stim{font-size:var(--fs);line-height:1.68;color:var(--ink)}
+.stim p{margin:0 0 12px}
+.passage p{margin:0 0 14px;font-family:Georgia,"Times New Roman",serif;font-size:calc(var(--fs) + 0px)}
+.pn{font-family:system-ui,sans-serif;font-weight:800;font-size:.78em;color:var(--blue);margin-right:6px}
+.ask{font-size:var(--fs);font-weight:700;margin:18px 0 12px;line-height:1.5}
+.choices{display:flex;flex-direction:column;gap:9px}
+.choice{display:flex;align-items:flex-start;gap:12px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:12px 12px 12px 12px;cursor:pointer;transition:border-color .12s,background .12s}
+.choice:hover{border-color:#94A3B8}
+.choice.sel{border-color:var(--blue);background:#EFF6FF}
+.letter{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink3);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--ink2)}
+.choice.sel .letter{background:var(--blue);border-color:var(--blue);color:#fff}
+.ctext{flex:1;font-size:var(--fs);line-height:1.5}
+.choice.x .ctext{text-decoration:line-through;color:var(--ink3)}
+.choice.x{background:#F8FAFC}
+.xb{flex:none;border:1px solid var(--line);background:#fff;border-radius:7px;width:28px;height:28px;font-weight:800;color:var(--ink3);line-height:1}
+.xb:hover{background:var(--red-soft);color:var(--red);border-color:#FCA5A5}
+.choice.x .xb{background:var(--red-soft);color:var(--red);border-color:#FCA5A5}
+.hint{font-size:12px;color:var(--ink3);margin-top:10px}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;z-index:15;flex-wrap:wrap;justify-content:center}
+.pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.pill{position:relative;width:38px;height:38px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink2)}
+.pill.ans{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill.cur{outline:3px solid #60A5FA;outline-offset:1px}
+.pill.lock{opacity:.35;cursor:not-allowed}
+.pill .fl{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#F59E0B;color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid #fff}
+.pill .dv{position:absolute}
+.step{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-weight:700;font-size:13px}
+.step:disabled{opacity:.4;cursor:default}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--ink3);width:100%;justify-content:center}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1.5px solid var(--line)}
+.hl{border-radius:2px}
+.hl.y{background:#FDE047}
+.hl.p{background:#F9A8D4}
+#hltb{position:fixed;z-index:50;display:none;background:var(--ink);border-radius:10px;padding:6px;gap:6px;box-shadow:0 8px 24px rgba(15,23,42,.3)}
+#hltb button{border:0;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px;background:#1E293B;color:#fff}
+#hltb .y{background:#FDE047;color:#422006}
+#hltb .p{background:#F9A8D4;color:#500724}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:20px}
+.modal{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.modal h3{margin:0 0 8px;font-size:19px}
+.modal p{margin:0 0 6px;color:var(--ink2);line-height:1.5;font-size:14.5px}
+.modal .row{display:flex;gap:10px;margin-top:18px;justify-content:flex-end}
+.btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 18px;font-weight:700;font-size:14px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#1E40AF}
+.start{max-width:760px;margin:0 auto;padding:44px 20px 60px}
+.start h1{font-size:32px;line-height:1.1;margin:0 0 10px;letter-spacing:-.02em}
+.start .sub{color:var(--ink2);line-height:1.6;margin:0 0 24px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.mode{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px}
+.mode:hover{border-color:var(--blue)}
+.mode.on{border-color:var(--blue);background:#EFF6FF}
+.mode b{font-size:16px;display:block;margin-bottom:6px}
+.mode span{font-size:13.5px;color:var(--ink2);line-height:1.5}
+.tips{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:13.5px;color:var(--ink2);line-height:1.7}
+.tips b{color:var(--ink)}
+.res{max-width:900px;margin:0 auto;padding:30px 18px 80px;width:100%}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;background:var(--ink);color:#fff;border-radius:16px;padding:24px 26px}
+.score{font-size:68px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.score small{display:block;font-size:12px;font-weight:600;color:#94A3B8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line2)}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink3)}
+.bar{height:8px;background:var(--line2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+h2{font-size:20px;margin:28px 0 12px}
+.rvpills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.rvpill{width:40px;height:40px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800}
+.rvpill.ok{background:var(--green-soft);border-color:#86EFAC;color:var(--green)}
+.rvpill.no{background:var(--red-soft);border-color:#FCA5A5;color:var(--red)}
+.rvpill.cur{outline:3px solid #60A5FA;outline-offset:1px}
+.box{border-radius:10px;padding:13px 15px;margin:12px 0;font-size:14.5px;line-height:1.6}
+.box h4{margin:0 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.box.parse{background:#EFF6FF;border:1px solid #BFDBFE}
+.box.parse h4{color:var(--blue)}
+.box.why{background:var(--green-soft);border:1px solid #86EFAC}
+.box.why h4{color:var(--green)}
+.box ul{margin:0;padding-left:18px}
+.trap{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:14.5px;line-height:1.55}
+.trap:last-child{border:0}
+.trap .l{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--line2);color:var(--ink2)}
+.trap.right .l{background:var(--green);color:#fff}
+.trap.mine .l{background:var(--red);color:#fff}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:5px;padding:2px 7px;margin-right:6px;vertical-align:1px}
+.tag.t{background:var(--red-soft);color:var(--red)}
+.tag.c{background:var(--green-soft);color:var(--green)}
+.tag.m{background:var(--amber-soft);color:var(--amber)}
+textarea.gen{width:100%;min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#F8FAFC}
+.note{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:10px}
+@media(max-width:820px){.split{display:block;height:auto}.pane{padding:18px 16px 120px}.pane.left{border-right:0;border-bottom:1px solid var(--line);max-height:46vh}.grid2,.modes,.hero{grid-template-columns:1fr}.score{font-size:54px}.top{gap:8px;padding:8px 12px}.pill{width:34px;height:34px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hltb"><button class="y" data-hl="y">Yellow</button><button class="p" data-hl="p">Pink</button><button data-hl="x">Clear</button></div>
+<script>
+"use strict";
+/* ───────── Original content ───────── */
+const LAW = "L";
+const PASSAGE1 = [
+"Few debates in American jurisprudence have proved as durable as the dispute between textualists and purposivists over how courts should read statutes. Textualists contend that the meaning of a law is exhausted by the words the legislature enacted, read as an ordinary speaker of English would have read them when they were adopted. Purposivists respond that statutes are instruments for achieving ends, and that a judge who ignores the problem a law was meant to solve risks defeating the very legislature whose words she claims to honor.",
+"The textualist position draws much of its force from a constitutional argument. Only the text of a bill survives bicameralism and presentment, the procedures by which a bill passes both houses and reaches the executive. Committee reports, floor statements, and sponsors’ remarks never undergo that process, and relying on them, textualists argue, allows a few legislators or staffers to shape the law without securing majority approval. Textualism is thus defended less as a theory of language than as a theory of democratic legitimacy: a judge who adheres to the enacted text constrains her own discretion and returns policy choices to the legislature.",
+"Yet this defense has a vulnerability that purposivists have exploited. Words rarely arrive with a single meaning, and choosing among the available readings requires criteria that the text itself does not supply. Textualists answer that canons of construction and ordinary usage furnish those criteria, but the canons are themselves judicial inventions, and they often point in opposite directions. A judge who invokes one canon to narrow a statute and another to expand it appears to be exercising precisely the discretion that textualism promised to eliminate. Purposivists conclude that discretion is unavoidable and that it is better exercised openly, guided by evidence of legislative aim, than disguised as linguistic inevitability.",
+"The more illuminating recent scholarship suggests that the two camps differ less in method than in the sequence of their inquiries. Most judges on either side begin with the text, and most consult context when the text proves ambiguous. The genuine disagreement concerns how much ambiguity must be present before context may be consulted, and whether context may ever override words that seem clear. Framed this way, the dispute is not between fidelity to words and fidelity to goals but about the point at which a judge should trust the words alone, a question that no theory of interpretation can answer without some appeal to the values it is meant to serve."
+];
+
+/* Each question: correct choice + four wrong ones with trap labels; pos = where the correct choice lands (0–4). */
+const RAW1 = [
+{sec:"LR",type:"Flaw in the Reasoning",pos:3,
+ stem:["Councilmember: Our curbside composting program will reduce landfill waste only if households sort their food scraps correctly. The pilot district’s households have sorted their scraps correctly for six months. So the program has reduced landfill waste in the pilot district."],
+ ask:"The councilmember’s reasoning is flawed because it",
+ parse:{premises:["The program reduces landfill waste only if households sort correctly (reduces waste → sorts correctly).","Pilot households sort correctly."],conclusion:"The program has reduced landfill waste in the pilot district.",gap:"Correct sorting is only a necessary condition. The argument treats it as if it were sufficient."},
+ right:{t:"treats a condition that is required for an outcome as though it were enough to guarantee that outcome",why:"The “only if” makes correct sorting necessary for success. The councilmember finds the necessary condition satisfied and concludes the outcome occurred, which is the classic necessary-for-sufficient flaw."},
+ wrong:[
+ {t:"assumes that what holds in the pilot district will hold throughout the city",tag:"Out of Scope",n:"The conclusion is only about the pilot district. No generalization to the whole city is made."},
+ {t:"infers that the program caused a result merely because the result followed the program",tag:"Different Flaw",n:"This describes a post hoc causal flaw. The stimulus never reasons from timing. It reasons from a stated condition."},
+ {t:"dismisses an alternative waste program without considering its merits",tag:"Out of Scope",n:"No alternative program or comparison is mentioned anywhere."},
+ {t:"mistakes proper sorting for the only way to reduce landfill waste, when it is merely one way",tag:"Reverses the Conditional",n:"The councilmember never says sorting is the only way. The claim is that sorting is required. This answer flips the logic and so describes a different, absent error."}]},
+{sec:"LR",type:"Strengthen",pos:1,
+ stem:["At a coastal burial site dated to about 3,000 years ago, archaeologists found that only 4 percent of adult skeletons bear healed fractures, compared with 19 percent at a contemporaneous inland site. The archaeologists conclude that coastal inhabitants faced less interpersonal violence than inland inhabitants."],
+ ask:"Which one of the following, if true, most strengthens the archaeologists’ conclusion?",
+ parse:{premises:["4% of coastal adult skeletons show healed fractures versus 19% inland."],conclusion:"Coastal inhabitants faced less interpersonal violence.",gap:"Assumes the fractures came from violence rather than from accidents, hazardous labor, or poor preservation."},
+ right:{t:"Skeletons at both sites show comparable signs of the physical strain associated with heavy manual labor and accident-prone work.",why:"The most obvious alternative explanation is that inland life involved more hazardous labor. If labor strain looks the same at both sites, that alternative is weakened, leaving violence as the better explanation."},
+ wrong:[
+ {t:"The weapons recovered at the inland site are of the same types as those recovered at the coastal site.",tag:"Irrelevant",n:"Weapon types say nothing about how often anyone was injured. If anything, similar weapons suggest similar capacity for violence."},
+ {t:"Fractures that did not heal before death, which are more likely to result from lethal violence, occur at roughly equal rates at the two sites.",tag:"Weakens",n:"This hurts the conclusion. If the most violence-linked injuries are equally common, violence may not have differed."},
+ {t:"The coastal settlement had a larger population than the inland settlement did.",tag:"Irrelevant",n:"The figures are percentages, so population size does not change the comparison."},
+ {t:"Written records from several centuries later describe the coastal region as unusually peaceful.",tag:"Out of Scope",n:"Evidence from centuries later says little about the period at issue, so it adds almost nothing."}]},
+{sec:"LR",type:"Weaken",pos:4,
+ stem:["A grocery chain’s marketing department surveyed customers who were enrolling in its new loyalty program. Eighty percent of those customers said they would shop at the chain less often if the program were discontinued. The department concludes that discontinuing the program would substantially reduce the chain’s total number of shopping visits."],
+ ask:"Which one of the following, if true, most seriously weakens the department’s argument?",
+ parse:{premises:["80% of surveyed program enrollees say they would shop less often without the program."],conclusion:"Ending the program would substantially cut total shopping visits.",gap:"Assumes the surveyed enrollees represent the chain’s customers as a whole (sampling bias)."},
+ right:{t:"Customers who decline to enroll in the loyalty program account for the large majority of the chain’s shopping visits.",why:"The sample is made up of enrollees only. If non-enrollees generate most visits and are unaffected by the program, then ending it would barely move total visits, so the sample is unrepresentative where it matters."},
+ wrong:[
+ {t:"Customers’ statements about how they would behave under hypothetical conditions have generally proved to be accurate predictors.",tag:"Strengthens",n:"This supports treating the survey answers as reliable, the opposite of weakening."},
+ {t:"Several competing grocery chains have recently discontinued their own loyalty programs.",tag:"Irrelevant",n:"What other chains did does not show what would happen at this chain."},
+ {t:"Most of the surveyed customers had shopped at the chain for more than a year.",tag:"Neutral",n:"Longtime customers could be more or less sensitive to the program. This does not undermine the inference."},
+ {t:"The survey asked about how often customers shop, not about how much they spend per visit.",tag:"Out of Scope",n:"The conclusion is about the number of visits, so measuring frequency fits it. Spending per visit is not at issue."}]},
+{sec:"LR",type:"Necessary Assumption",pos:2,
+ stem:["Legal analyst: Under the governing statute, a company is liable for an employee’s concealment of safety data only if the company failed to take reasonable steps to prevent it. Halvorsen Pharmaceuticals’ written code of conduct expressly forbids employees from concealing safety data. Therefore, even though one Halvorsen employee recently concealed safety data, Halvorsen is not liable for that act."],
+ ask:"Which one of the following is an assumption on which the legal analyst’s argument depends?",
+ parse:{premises:["Liable → company failed to take reasonable steps to prevent concealment.","Halvorsen’s code forbids concealment."],conclusion:"Halvorsen is not liable for the employee’s concealment.",gap:"To reach “not liable,” the argument needs Halvorsen to have taken reasonable steps. The code alone is treated as enough."},
+ right:{t:"Halvorsen did not undermine its code through practices that signaled to employees that the prohibition would go unenforced.",why:"Apply the negation test: if Halvorsen’s practices did signal the rule would not be enforced, its steps may not count as reasonable, and the conclusion no longer follows. So the argument depends on this being false."},
+ wrong:[
+ {t:"Most employees who conceal safety data know that their conduct violates their employer’s code of conduct.",tag:"Out of Scope",n:"The statute turns on the company’s steps, not on the employee’s state of mind."},
+ {t:"A company that maintains a written code of conduct can never be held liable for the conduct of its employees.",tag:"Too Strong",n:"The argument needs only Halvorsen’s situation. This absolute claim goes far beyond what is required, and the statute itself allows liability."},
+ {t:"A company’s ethical obligations are identical to its legal obligations.",tag:"Out of Scope",n:"The argument concerns statutory liability only. Ethics and the law’s relationship is not required."},
+ {t:"Halvorsen enforces its code of conduct more strictly than other pharmaceutical companies enforce theirs.",tag:"Not Required",n:"No comparison with other companies is needed. Even a company on par with its peers could have taken reasonable steps."}]},
+{sec:"LR",type:"Must Be True / Inference",pos:0,
+ stem:["In the city of Marlow, every zoning district that permits high-density housing is served by at least one rail line. Most districts served by a rail line have parking-minimum exemptions. Some districts with parking-minimum exemptions lie within the historic core, and no district within the historic core permits high-density housing."],
+ ask:"If the statements above are true, which one of the following must also be true?",
+ parse:{premises:["High-density housing (HDH) → rail line.","MOST rail → parking exemption (PE).","SOME PE are in the historic core (HC).","HC → NOT HDH."],conclusion:"Combine the last two: the PE districts that lie in the HC do not permit HDH.",gap:"Only the last two statements link up with certainty. “Most” and “some” do not transfer to other groups."},
+ right:{t:"Some districts with parking-minimum exemptions do not permit high-density housing.",why:"Some exempt districts are in the historic core, and no historic-core district permits high-density housing. So at least those exempt districts do not permit it."},
+ wrong:[
+ {t:"Most districts that permit high-density housing have parking-minimum exemptions.",tag:"Quantifier Misuse",n:"“Most rail districts have exemptions” does not carry over to the subset that permits HDH. The HDH districts could all be among the minority without exemptions."},
+ {t:"Every district served by a rail line permits high-density housing.",tag:"Reverses the Conditional",n:"HDH → rail does not mean rail → HDH. Rail districts may not permit HDH at all."},
+ {t:"No district in the historic core is served by a rail line.",tag:"Unsupported",n:"HC → NOT HDH says nothing about rail. A core district can have a rail line without permitting high-density housing."},
+ {t:"Some districts in the historic core are not served by a rail line.",tag:"Unsupported",n:"Nothing rules out every core district being rail-served. “Most rail → exemption” does not run in reverse."}]},
+{sec:"LR",type:"Parallel Reasoning",pos:2,
+ stem:["If a law is just, it is publicly promulgated. If a law is publicly promulgated, it is capable of being obeyed. Therefore, a law that is incapable of being obeyed is not just."],
+ ask:"The pattern of reasoning in the argument above is most closely paralleled by which one of the following?",
+ parse:{premises:["Just → Promulgated.","Promulgated → Obeyable."],conclusion:"NOT Obeyable → NOT Just.",gap:"Pattern: A → B, B → C, therefore ~C → ~A (a chain, then the contrapositive of the whole chain)."},
+ right:{t:"If an experiment is reproducible, its methods are documented. If an experiment’s methods are documented, it can be audited. Therefore, an experiment that cannot be audited is not reproducible.",why:"Same shape: A → B, B → C, so ~C → ~A. The conclusion negates the last term and the first term, exactly like the stimulus."},
+ wrong:[
+ {t:"If a diagnosis is reliable, it is based on tests. If a diagnosis is based on tests, it can be verified. Therefore, a reliable diagnosis can be verified.",tag:"No Contrapositive",n:"Valid, but it only chains A → B → C. The stimulus concludes with the contrapositive (~C → ~A)."},
+ {t:"If a scholar is rigorous, she cites her sources. Therefore, a scholar who does not cite her sources is not rigorous.",tag:"One Step Only",n:"A valid contrapositive, but of a single conditional. The stimulus chains two conditionals first."},
+ {t:"If a theory is testable, it makes predictions. If a theory makes predictions, it can be refuted. Therefore, a theory that can be refuted is testable.",tag:"Reverses the Conditional",n:"The conclusion runs backward (C → A) and is invalid."},
+ {t:"If a witness is credible, her story is consistent. If a witness is truthful, her story is consistent. Therefore, a credible witness is truthful.",tag:"Shared Consequent",n:"Two conditionals share the same result (A → C, B → C), which does not link A to B. Structurally different and invalid."}]},
+{sec:"RC",type:"RC · Main Point",pos:1,ref:"[1], [4]",
+ ask:"Which one of the following most accurately expresses the main point of the passage?",
+ parse:{ref:"Paragraph [1] sets up the debate. Paragraphs [2] and [3] present each side’s case. Paragraph [4] gives the author’s own view: the camps differ in how much ambiguity must exist before context may be consulted."},
+ right:{t:"Although the dispute between textualists and purposivists is usually cast as a conflict between fidelity to words and fidelity to goals, it is better understood as a disagreement about when a judge may look beyond a statute’s text.",why:"Paragraph [4] is where the author speaks in their own voice and reframes the debate. Paragraphs [1]–[3] are the setup for that reframing."},
+ wrong:[
+ {t:"Textualism is the better theory of interpretation because it alone respects the democratic process by which statutes are enacted.",tag:"One-Sided",n:"Paragraph [2] reports this as the textualist argument. Paragraph [3] then identifies a weakness in it. The author does not endorse it."},
+ {t:"Canons of construction are judicial inventions and should be abandoned in favor of evidence of legislative purpose.",tag:"Too Strong",n:"The canons are criticized in [3], but the author never recommends abandoning them, and that is not the passage’s central point."},
+ {t:"Because judicial discretion in interpretation cannot be avoided, purposivism is more defensible than textualism.",tag:"Wrong Voice",n:"That is the purposivists’ conclusion in [3], reported by the author. The author’s final point in [4] goes beyond choosing a side."},
+ {t:"Judges who call themselves textualists and judges who call themselves purposivists generally reach the same results in actual cases.",tag:"Distortion",n:"The author says the camps differ in the sequence of their inquiries, not that their results match. Nothing is said about case outcomes."}]},
+{sec:"RC",type:"RC · Author’s Attitude",pos:3,ref:"[4]",
+ ask:"Which one of the following best describes the author’s attitude toward the common portrayal of the textualism–purposivism debate as a clash between fidelity to words and fidelity to goals?",
+ parse:{ref:"Paragraph [4]: the author calls the recent scholarship “more illuminating” and says the dispute is “not” a clash of words versus goals, yet still treats a genuine disagreement as remaining."},
+ right:{t:"Qualified skepticism: the author finds the portrayal oversimplified while still treating the underlying disagreement as real.",why:"The author corrects the portrayal (skepticism) but keeps the real disagreement about when to trust the words alone. That is skepticism with a limit."},
+ wrong:[
+ {t:"Uncritical acceptance of the portrayal as an accurate summary of the dispute.",tag:"Opposite",n:"The author explicitly offers a different framing in [4]."},
+ {t:"Scornful dismissal: the author regards the debate as ultimately meaningless.",tag:"Too Extreme",n:"The author says a genuine disagreement exists, so the debate is not dismissed."},
+ {t:"Detached indifference to whether the portrayal is accurate.",tag:"Wrong Tone",n:"Calling scholarship “more illuminating” takes a position. Indifference does not fit."},
+ {t:"Alarm that the portrayal threatens the legitimacy of judicial review.",tag:"Out of Scope",n:"Legitimacy appears in [2] as the textualist argument, not as the author’s concern about the portrayal."}]},
+{sec:"RC",type:"RC · Inference / Detail",pos:4,ref:"[3]",
+ ask:"The passage most strongly supports which one of the following statements about canons of construction?",
+ parse:{ref:"Paragraph [3]: the canons are “judicial inventions” that “often point in opposite directions,” and a judge can invoke one to narrow a statute and another to expand it."},
+ right:{t:"Depending on which canon a judge invokes, the canons can lead to different readings of the same statute.",why:"Paragraph [3] says they often point in opposite directions and that one can be used to narrow and another to expand a statute, which supports this directly."},
+ wrong:[
+ {t:"They carry the authority of statutes because they were adopted through bicameralism and presentment.",tag:"Contradicted",n:"Paragraph [3] calls them judicial inventions. Only bills go through bicameralism and presentment."},
+ {t:"Purposivists reject them entirely as an illegitimate source of interpretive criteria.",tag:"Not Stated",n:"The passage says purposivists find discretion unavoidable. It never says purposivists reject the canons entirely."},
+ {t:"When properly applied, they eliminate judicial discretion in statutory interpretation.",tag:"Contradicted",n:"The point of [3] is that the canons fail to eliminate discretion."},
+ {t:"They are simply a restatement of how ordinary speakers of English use words.",tag:"Conflates Two Ideas",n:"[3] lists “canons of construction and ordinary usage” as two separate sources of criteria, and calls the canons judicial inventions."}]},
+{sec:"RC",type:"RC · Application",pos:0,ref:"[3]",
+ ask:"Which one of the following is most analogous to the judge described in the third paragraph who invokes one canon to narrow a statute and another to expand it?",
+ parse:{ref:"Paragraph [3]: a judge who claims to be bound by neutral rules but, where the rules conflict, picks whichever supports the result he wants is exercising the discretion he claimed to give up."},
+ right:{t:"A tax auditor who says she applies only the published regulations but, where two regulations conflict on a deduction, chooses whichever yields the result she thinks is fair.",why:"Same structure: a claim to be constrained by fixed rules, conflicting rules, and a choice between them that reintroduces the discretion the person said they avoided."},
+ wrong:[
+ {t:"A chef who follows a recipe exactly even though doing so will spoil the dish.",tag:"Opposite",n:"This is rigid rule-following with no choosing among conflicting rules."},
+ {t:"A coach who sets aside the playbook because the situation it covers has never come up.",tag:"Wrong Analogy",n:"This resembles abandoning the text for context. It does not involve picking between conflicting rules."},
+ {t:"A librarian who consults a book’s catalog entry only when its title is ambiguous.",tag:"Mirrors Paragraph [4]",n:"This matches the sequence of consulting context only after ambiguity, not selective use of conflicting canons."},
+ {t:"A translator who consults the author’s private letters to resolve an unclear phrase.",tag:"Wrong Analogy",n:"This is a purposivist-style appeal to context. It does not involve conflicting rules."}]}
+];
+
+const L="ABCDE";
+function build(RAW){return RAW.map((r,i)=>{
+  const items=r.wrong.slice(); items.splice(r.pos,0,{t:r.right.t,right:true});
+  return {id:i,sec:r.sec,type:r.type,stem:r.stem,ask:r.ask,ref:r.ref,parse:r.parse,why:r.right.why,pos:r.pos,
+    choices:items.map(x=>x.t),notes:items.map(x=>x.right?null:{tag:x.tag,n:x.n})};
+});}
+const PASSAGE2 = [
+"For much of the twentieth century, philosophers of science distinguished sharply between observation and theory, treating observations as a neutral foundation on which theories could be tested. Against this picture, a generation of critics argued that observation is “theory-laden”: what a scientist sees depends on the concepts and expectations she brings to the instrument. The critics typically illustrated the claim with episodes in which scientists of different persuasions examined the same apparatus and reported different phenomena, a pattern they took as evidence that no observation is innocent of interpretation.",
+"Galileo’s telescopic observations of the Moon in 1610 are often cited in this connection. Contemporary skeptics did not deny that the instrument produced images; they doubted that the images corresponded to features of the heavens rather than to artifacts of the lenses. Their doubt was not unreasonable, for no theory of optics then available could explain why a glass tube should reveal distant objects faithfully, and lenses of the period were known to distort images near their edges. Galileo’s reports of mountains on the Moon therefore persuaded only those who were prepared to extend to the telescope the trust they already placed in the eye.",
+"It would be a mistake, however, to conclude that theory-laden observations are therefore unreliable. Some historians have argued that the dependence of observation on theory is precisely what allows observation to correct theory: an astronomer who understands how a lens bends light can distinguish distortion from discovery, and can thereby learn that her expectations were wrong. On this view, the theories embedded in an instrument need not be those under test, so the circularity the critics feared is avoided. Observation constrains theory not because it is free of assumptions but because the assumptions it relies on can be held fixed while others are questioned.",
+"This response has its own limits. It requires that scientists be able to identify which assumptions are safely independent of the hypothesis at issue, and in new fields of inquiry that independence is often precisely what is in dispute. The history of Galileo’s telescope bears this out: acceptance of his findings came not from a single decisive observation but from the gradual development of optical theory, independent confirmation by other observers with better instruments, and the eventual convergence of their results. The lesson is less that observation can be trusted than that trust is built, over time, by a community able to check its instruments against one another."
+];
+const RAW2 = [
+{sec:"LR",type:"Flaw in the Reasoning",pos:2,
+ stem:["Ecologist: Biologists have documented that each of the Verdant Marsh’s fifty-odd species is well adapted to the specific niche it occupies. Because every species is so well adapted, the marsh ecosystem as a whole must be well adapted to withstand a prolonged drought."],
+ ask:"The ecologist’s argument is most vulnerable to criticism on the grounds that it",
+ parse:{premises:["Each species in the marsh is well adapted to its own niche."],conclusion:"The marsh ecosystem as a whole can withstand a prolonged drought.",gap:"Assumes that a property of every part (fit to a niche) guarantees a different property of the whole (system-wide drought resilience)."},
+ right:{t:"assumes that what is true of each member of a group must be true of the group as a whole",why:"The evidence concerns each species taken separately. The conclusion is about the ecosystem as a system. Parts can each be well adapted while the whole is fragile, for example if they all depend on the same water source. This is the composition flaw."},
+ wrong:[
+ {t:"bases a claim about the marsh on evidence about too few of its species",tag:"Misdescribes the Evidence",n:"The premise says each of the species has been documented, so the sample is not small. The problem is the leap from parts to whole."},
+ {t:"treats the lack of evidence that the marsh would fail in a drought as proof that it would survive one",tag:"Not in the Stimulus",n:"The ecologist cites positive evidence about adaptation. No appeal to absence of evidence appears."},
+ {t:"presupposes the truth of its conclusion in the premises offered to support it",tag:"Not Circular",n:"The premise (niche adaptation) and the conclusion (drought resilience) are different claims. The conclusion is not restated in the premise."},
+ {t:"confuses a factor that helps produce drought resilience with a result of that resilience",tag:"Causal Reversal",n:"No cause-and-effect relationship is claimed, so there is no cause to confuse with an effect."}]},
+{sec:"LR",type:"Strengthen",pos:0,
+ stem:["Medieval manuscripts copied at the Abbey of St. Aldric before 1150 contain, on average, one scribal error for every two pages, while manuscripts copied there after 1150 contain one error for every eight pages. A historian proposes that the abbey introduced a second round of proofreading around 1150."],
+ ask:"Which one of the following, if true, most strengthens the historian’s proposal?",
+ parse:{premises:["Error rate fell from about 1 per 2 pages to 1 per 8 pages after 1150."],conclusion:"The abbey introduced a second round of proofreading around 1150.",gap:"Needs evidence that proofreading itself, not some other change, explains the drop."},
+ right:{t:"Among the manuscripts copied after 1150, those whose closing notes record a second reader are markedly less error-prone than those that do not.",why:"It ties the drop in errors directly to the proposed mechanism. Within the same period, manuscripts with a second reader do better, which makes proofreading the more plausible cause."},
+ wrong:[
+ {t:"After 1150, the abbey’s library acquired a larger number of reference texts for the scribes to copy from.",tag:"Rival Explanation",n:"Better source texts could explain fewer errors on their own, which gives the historian’s proposal a competitor."},
+ {t:"Scribes at the abbey after 1150 were, on average, older and more experienced than those before 1150.",tag:"Rival Explanation",n:"More experienced scribes would also make fewer errors, so this supports a different explanation."},
+ {t:"Abbeys elsewhere in the region also produced manuscripts with fewer errors after 1150.",tag:"Weakens",n:"This points to a regional change rather than a change specific to St. Aldric, and so undercuts the proposal."},
+ {t:"Manuscripts copied at the abbey after 1150 were, on average, shorter than those copied earlier.",tag:"Irrelevant",n:"The comparison is errors per page, so total length does not bear on it."}]},
+{sec:"LR",type:"Weaken",pos:3,
+ stem:["After the city installed protected bike lanes on 40 commercial streets, retail sales along those streets rose an average of 9 percent over the following two years. A city councilmember argues that the bike lanes drew additional customers to the businesses on those streets, and that installing bike lanes on other commercial streets would likewise raise sales there."],
+ ask:"Which one of the following, if true, most seriously weakens the councilmember’s argument?",
+ parse:{premises:["After bike lanes were installed on 40 commercial streets, sales rose 9% on average."],conclusion:"The bike lanes caused the sales increase, and would do the same on other streets.",gap:"Assumes the lanes, not something else, produced the increase, and that the chosen streets are typical."},
+ right:{t:"The city installed the bike lanes mainly on streets where large revitalization projects were already under way.",why:"This offers an alternative cause (revitalization) and shows the 40 streets were not typical. If the streets were already improving, the sales rise need not come from the lanes and would not be expected elsewhere."},
+ wrong:[
+ {t:"Bike lanes installed on commercial streets in other cities have generally been followed by increases in retail sales.",tag:"Strengthens",n:"Similar results elsewhere support the councilmember’s claim."},
+ {t:"Retail sales along the 40 streets were measured using the receipts that each store reported to the city.",tag:"Irrelevant",n:"The measurement method is not challenged, and nothing suggests the receipts were wrong."},
+ {t:"The cost of installing the bike lanes was recovered within five years through additional tax revenue.",tag:"Out of Scope",n:"Cost recovery is about whether the lanes were worth it, not whether they raised sales."},
+ {t:"A majority of the councilmembers who voted for the bike lanes ride bicycles to work.",tag:"Irrelevant",n:"The councilmembers’ motives do not affect what happened to sales."}]},
+{sec:"LR",type:"Necessary Assumption",pos:1,
+ stem:["Education researcher: A new reading-intervention program raised average reading scores by one grade level in each of the 30 schools that chose to adopt it. Therefore, the program will raise average reading scores in schools that are required by their districts to adopt it."],
+ ask:"The researcher’s argument requires assuming which one of the following?",
+ parse:{premises:["The program raised scores by a grade level in 30 schools that chose it."],conclusion:"It will raise scores in schools that are required to adopt it.",gap:"Assumes the volunteer schools are not special in a way that explains their gains."},
+ right:{t:"The schools that chose to adopt the program do not differ from the schools required to adopt it in ways that would account for the program’s success.",why:"Negation test: if the volunteer schools had traits (such as eager staff) that explained the gains, the results would not carry over to schools that were required to adopt, and the conclusion would fail."},
+ wrong:[
+ {t:"Every school that adopts the program, whether by choice or by requirement, will implement it with exactly the same care.",tag:"Too Strong",n:"Equal care is not required. The conclusion needs only that scores will generally rise."},
+ {t:"The program is less expensive than other reading-intervention programs available to schools.",tag:"Out of Scope",n:"Cost is not part of the argument about effectiveness."},
+ {t:"None of the schools required to adopt the program could have raised their scores by other means.",tag:"Not Required",n:"The argument is that the program will raise scores. It does not need to exclude other ways of raising them."},
+ {t:"Most of the schools that chose the program had below-average reading scores before adopting it.",tag:"Not Required",n:"Prior scores are not needed. The conclusion could hold whatever the starting point of the volunteer schools."}]},
+{sec:"LR",type:"Must Be True / Inference",pos:4,
+ stem:["Every interactive exhibit at the Calloway Museum is located in the east wing. Most exhibits in the east wing were funded by grants. No grant-funded exhibit charges an admission fee. Some exhibits that charge an admission fee are popular with school groups."],
+ ask:"If the statements above are true, which one of the following must also be true?",
+ parse:{premises:["Interactive → east wing.","MOST east wing → grant-funded.","Grant-funded → NO fee (contrapositive: fee → NOT grant-funded).","SOME fee exhibits are popular with school groups."],conclusion:"Combine the last two: the fee exhibits that school groups like are not grant-funded.",gap:"“Most” does not pass down to the interactive subset, and the east wing’s other exhibits are unconstrained."},
+ right:{t:"Some exhibits that are popular with school groups were not funded by grants.",why:"Some fee-charging exhibits are popular with school groups. Since grant-funded exhibits charge no fee, those exhibits cannot be grant-funded."},
+ wrong:[
+ {t:"Most of the interactive exhibits were funded by grants.",tag:"Quantifier Misuse",n:"“Most east-wing exhibits” does not carry over to the interactive subset, which could consist mostly of exhibits that were not grant-funded."},
+ {t:"Some exhibits in the east wing charge an admission fee.",tag:"Unsupported",n:"The non-grant east-wing exhibits might all be free. Nothing says any east-wing exhibit has a fee."},
+ {t:"No interactive exhibit charges an admission fee.",tag:"Unsupported",n:"An interactive exhibit might be one of the east-wing exhibits that were not grant-funded, and might charge a fee."},
+ {t:"Every exhibit that charges an admission fee is located outside the east wing.",tag:"Overreach",n:"Only grant-funded exhibits are guaranteed to be free. A fee exhibit could be one of the east-wing exhibits that were not grant-funded."}]},
+{sec:"LR",type:"Parallel Reasoning",pos:2,
+ stem:["No action performed solely out of fear is a free action. Some of the defendant’s actions were performed solely out of fear. Therefore, some of the defendant’s actions were not free actions."],
+ ask:"The pattern of reasoning in the argument above is most closely paralleled by which one of the following?",
+ parse:{premises:["NO A (fear-driven acts) are B (free acts).","SOME C (defendant’s acts) are A."],conclusion:"SOME C are NOT B.",gap:"Pattern: No A are B; some C are A; therefore some C are not B."},
+ right:{t:"No sedimentary rock is formed by cooling magma. Some of the rocks on the ridge are sedimentary. Therefore, some of the rocks on the ridge were not formed by cooling magma.",why:"Identical pattern: No A are B; some C are A; so some C are not B."},
+ wrong:[
+ {t:"No sedimentary rock is formed by cooling magma. Some of the rocks on the ridge were formed by cooling magma. Therefore, some of the rocks on the ridge are not sedimentary.",tag:"Valid but Different",n:"The “some” premise links C to B instead of to A, so the structure differs even though the conclusion is also valid."},
+ {t:"Some trees in the orchard are apple trees. Some apple trees are diseased. Therefore, some trees in the orchard are diseased.",tag:"Undistributed Middle",n:"Two “some” premises prove nothing. The apple trees in the orchard may not be the diseased ones."},
+ {t:"No librarian at the branch is a lawyer. No lawyer is a pilot. Therefore, no librarian at the branch is a pilot.",tag:"Two Negative Premises",n:"Two negatives permit no conclusion, and the stimulus has a “some” premise."},
+ {t:"No sedimentary rock is formed by cooling magma. Some of the rocks on the ridge are not sedimentary. Therefore, some of the rocks on the ridge were formed by cooling magma.",tag:"Invalid Inference",n:"Not being in A tells us nothing about being in B. This commits a different, unsound inference."}]},
+{sec:"RC",type:"RC · Main Point",pos:2,ref:"[3], [4]",
+ ask:"Which one of the following most accurately expresses the main point of the passage?",
+ parse:{ref:"Paragraphs [1]–[2] present the critique and the Galileo case. [3] gives a response to the critique. [4] qualifies that response: it depends on identifying independent assumptions, which a community establishes over time."},
+ right:{t:"Although observation depends on theory, it can still correct theory, provided independent assumptions can be identified, which the Galileo episode shows is something a scientific community establishes only gradually.",why:"This captures the author’s position: the theory-ladenness critique does not make observation unreliable ([3]), but the safeguard has limits and is built over time ([4])."},
+ wrong:[
+ {t:"Observation provides a neutral foundation on which scientific theories can be tested.",tag:"Opposite",n:"This is the view the critics attacked in [1]. The author never defends observational neutrality."},
+ {t:"Galileo’s lunar observations were probably artifacts of the lenses he used.",tag:"Wrong Voice",n:"That was the skeptics’ doubt in [2]. The author calls it reasonable given the period’s optics but does not claim it was true."},
+ {t:"The theory-laden nature of observation shows that scientists cannot rely on their instruments.",tag:"Rejected by Author",n:"Paragraph [3] begins by calling this conclusion a mistake."},
+ {t:"Galileo’s findings were accepted solely because optical theory advanced.",tag:"Too Narrow",n:"Paragraph [4] lists several factors, including confirmation by other observers and convergence of results."}]},
+{sec:"RC",type:"RC · Author’s Attitude",pos:4,ref:"[3], [4]",
+ ask:"The author’s attitude toward the response to the critics described in the third paragraph is best described as",
+ parse:{ref:"Paragraph [3] presents the response as a sound correction of an error. Paragraph [4] opens by saying it “has its own limits.” Together: sympathetic, with a stated reservation."},
+ right:{t:"qualified approval: the author finds the response persuasive but identifies a condition on which it depends",why:"The author says it would be a mistake to reject theory-laden observation, so the response is credited. Paragraph [4] then points to the need for independent assumptions."},
+ wrong:[
+ {t:"enthusiastic endorsement of the response as a complete answer to the critics",tag:"Too Strong",n:"The author immediately lists limits in [4], so the endorsement is not complete."},
+ {t:"outright rejection of the response as circular",tag:"Opposite",n:"The response is presented as avoiding circularity in [3], and the author does not dismiss it."},
+ {t:"neutral reporting of the response with no evaluation by the author",tag:"Wrong Tone",n:"Phrases such as “It would be a mistake” and “This response has its own limits” are evaluative."},
+ {t:"alarm that the response undermines the scientific method",tag:"Out of Scope",n:"Nothing suggests the author thinks the response threatens science."}]},
+{sec:"RC",type:"RC · Inference / Detail",pos:1,ref:"[3]",
+ ask:"It can be inferred from the passage that, according to the historians discussed in the third paragraph, the circularity feared by the critics can be avoided when",
+ parse:{ref:"Paragraph [3]: “the theories embedded in an instrument need not be those under test, so the circularity the critics feared is avoided.” Assumptions can be held fixed while others are questioned."},
+ right:{t:"the theoretical assumptions built into an instrument are not the same ones being tested by the observation",why:"The paragraph says the embedded theories need not be those under test, and that is what avoids circularity."},
+ wrong:[
+ {t:"observations are made without relying on any theoretical assumptions at all",tag:"Contradicted",n:"[3] says observation constrains theory “not because it is free of assumptions.”"},
+ {t:"every assumption in the observation is held fixed throughout the inquiry",tag:"Too Strong",n:"Only some assumptions are held fixed while others are questioned."},
+ {t:"the instrument’s images are confirmed by comparison with the unaided eye",tag:"Out of Scope",n:"[3] does not discuss comparison with the unaided eye. That appears only in the Galileo discussion in [2]."},
+ {t:"all scientists in a field agree on which theory is correct",tag:"Out of Scope",n:"Agreement on a theory is not what avoids circularity in [3]. Independence of the assumptions is."}]},
+{sec:"RC",type:"RC · Application",pos:3,ref:"[4]",
+ ask:"Which one of the following scenarios most closely parallels the process by which, according to the final paragraph, trust in an instrument is built?",
+ parse:{ref:"Paragraph [4]: trust came from gradual development of theory, independent confirmation by other observers with better instruments, and convergence of results, “a community able to check its instruments against one another.”"},
+ right:{t:"A new gene-sequencing method comes to be accepted after several independent laboratories, using different machines, produce matching results over a period of years.",why:"This has the same features: independent checks by different observers with different instruments, and convergence over time."},
+ wrong:[
+ {t:"A chef trusts a new oven thermometer because its manufacturer guarantees it is accurate.",tag:"Single Authority",n:"Trust here rests on the maker’s say-so, not on independent checks."},
+ {t:"A researcher refuses to compare her measurements with anyone else’s because she is confident in her own instrument.",tag:"Opposite",n:"This is the lack of mutual checking that the paragraph says builds trust."},
+ {t:"A professional society adopts a measurement standard after its members vote, without any new testing.",tag:"Agreement Without Checking",n:"A vote establishes consensus, not independent confirmation of results."},
+ {t:"A physicist abandons a hypothesis after one decisive experiment.",tag:"Contradicted",n:"The paragraph says acceptance did not come from a single decisive observation."}]}
+];
+const TOPIC1="Statutory interpretation, composting, archaeology",TOPIC2="Observation in science, museums, reading programs";
+
+const PASSAGE3 = [
+"For much of the twentieth century, the hypothesis that the language one speaks shapes how one thinks, usually associated with Edward Sapir and Benjamin Lee Whorf, was dismissed by linguists as untestable or false. Its strong form, linguistic determinism, holds that speakers cannot conceive of distinctions their language fails to mark. Critics pointed out that this version is easily refuted: speakers routinely coin new words, translate between languages, and recognize things for which they have no name. Many linguists also found the idea’s implications for cross-cultural understanding troubling.",
+"A weaker claim has fared better. Rather than asserting that language limits thought, it proposes that habitual patterns of speech nudge attention toward certain features of experience. The most cited evidence concerns color. Russian has separate basic terms for light blue and dark blue, whereas English does not, and experiments have found that Russian speakers discriminate between shades straddling that boundary slightly faster than English speakers do. The advantage disappears, however, when participants must repeat a string of digits while performing the task, which suggests that the effect operates through an online verbal strategy rather than through a permanent alteration of perception.",
+"Skeptics regard this result as a minor curiosity. Differences of a few hundredths of a second, they argue, show at most that language can serve as a convenient label during a task, not that speakers inhabit different perceptual worlds. Neither camp disputes the measurements themselves; the quarrel is over what they are measurements of. Proponents reply that such a reading misjudges what the weaker hypothesis ever claimed. If a habit of speech steers attention thousands of times a day, even a small bias at each moment may accumulate into durable differences in what people notice and remember, much as a slight difference in a ship’s heading produces very different destinations over a long voyage.",
+"The dispute is hard to settle because each side defines its terms to favor its own conclusion. Skeptics treat any effect that a verbal interference task can erase as proof that no deep influence exists; proponents treat the same erasure as evidence that language is deeply entangled with cognition, since it is language that is being disrupted. What is needed is not another demonstration that an effect exists but an agreed standard for how large, and how persistent, an effect must be before it counts as shaping thought rather than merely accompanying it."
+];
+const RAW3 = [
+{sec:"LR",type:"Flaw in the Reasoning",pos:0,
+ stem:["Transportation analyst: Among major metropolitan areas, those with more commuter-rail stations per square mile have markedly lower rates of car ownership. Clearly, building additional commuter-rail stations in a metropolitan area will reduce the number of cars its residents own."],
+ ask:"The analyst’s reasoning is most vulnerable to criticism on the grounds that it",
+ parse:{premises:["Metropolitan areas with more rail stations per square mile have lower car ownership."],conclusion:"Building more rail stations will reduce car ownership.",gap:"A correlation is treated as proof of cause. The causal arrow could point the other way, or a third factor could drive both."},
+ right:{t:"fails to consider that low car ownership may be a reason areas build more stations, rather than a result of building them",why:"The data show only an association. Areas where few people own cars may be the ones that demand and fund rail stations, so the causation may run in reverse. The analyst moves from a correlation straight to a policy prediction."},
+ wrong:[
+ {t:"draws a conclusion about metropolitan areas in general from the study of only a few of them",tag:"Misdescribes the Evidence",n:"The stimulus refers to major metropolitan areas as a group, not to a handful. The flaw is not sample size."},
+ {t:"treats a condition that is necessary for lower car ownership as though it were sufficient for it",tag:"Wrong Logic",n:"No necessary or sufficient condition is stated anywhere. The analyst argues from a correlation."},
+ {t:"relies on the testimony of people who have a financial stake in building more stations",tag:"Not in the Stimulus",n:"No source or motive for the data is mentioned."},
+ {t:"assumes without justification that commuter-rail stations are the only means of reducing car ownership",tag:"Overreach",n:"The analyst claims that stations would reduce ownership, not that they are the only way to do it."}]},
+{sec:"LR",type:"Strengthen",pos:3,
+ stem:["Songbirds living in noisy urban areas sing at a noticeably higher pitch than members of the same species living in quiet rural areas. Researchers hypothesize that the urban birds raise their pitch to avoid having their songs drowned out by low-frequency traffic noise."],
+ ask:"Which one of the following, if true, most strengthens the researchers’ hypothesis?",
+ parse:{premises:["Urban songbirds sing at a higher pitch than rural members of the same species."],conclusion:"The urban birds raise their pitch to avoid masking by low-frequency traffic noise.",gap:"Needs evidence that noise, not some other urban factor, is what drives the change in pitch."},
+ right:{t:"When traffic was sharply reduced during a temporary road closure, the urban birds in the affected area sang at a lower pitch.",why:"When the proposed cause (traffic noise) is removed, the effect (high pitch) fades. That is direct support for the causal story."},
+ wrong:[
+ {t:"Urban songbirds of this species are, on average, smaller than rural members of the species.",tag:"Rival Explanation",n:"Smaller birds tend to sing at higher pitch for physical reasons, which would explain the difference without noise."},
+ {t:"Songbirds in rural areas also adjust the volume of their songs to the level of background noise.",tag:"Irrelevant",n:"Volume adjustment is not pitch, and it says nothing about why urban birds sing at a higher pitch."},
+ {t:"Traffic noise in cities contains sound at both low and high frequencies.",tag:"Weakens",n:"If noise includes high frequencies, raising pitch would not help the birds avoid masking."},
+ {t:"Urban songbirds eat a more varied diet than rural songbirds of the same species do.",tag:"Irrelevant",n:"Diet has no evident connection to the pitch of the songs."}]},
+{sec:"LR",type:"Weaken",pos:1,
+ stem:["A software company shifted twelve of its offices to a four-day work week. Over the next year, output per week at those offices rose 6 percent. The company’s chief executive concludes that adopting a four-day work week raises productivity and that the company should therefore adopt it at all of its offices."],
+ ask:"Which one of the following, if true, most seriously weakens the chief executive’s argument?",
+ parse:{premises:["Twelve offices that switched to a four-day week saw output per week rise 6%."],conclusion:"A four-day week raises productivity, so it should be adopted at all offices.",gap:"Assumes the twelve offices are representative of the rest of the company."},
+ right:{t:"Most of the company’s other offices do work that requires staff to be available five days a week.",why:"If the work elsewhere requires five-day coverage, a four-day week may not be workable there, so the experience of the twelve offices does not carry over to the company as a whole."},
+ wrong:[
+ {t:"Employees at the twelve offices reported higher job satisfaction after the change.",tag:"Strengthens",n:"Higher satisfaction is consistent with the claim that the change was beneficial."},
+ {t:"The twelve offices are located in three different time zones.",tag:"Irrelevant",n:"Time zones do not bear on whether the results at these offices would carry over to the rest of the company."},
+ {t:"Several other software companies have also adopted a four-day work week.",tag:"Irrelevant",n:"What other companies do is not evidence about this company’s offices."},
+ {t:"Output per week was measured in the same way before and after the change.",tag:"Strengthens",n:"Consistent measurement makes the reported 6% increase more reliable."}]},
+{sec:"LR",type:"Necessary Assumption",pos:4,
+ stem:["Film critic: Marguerite Ellis’s documentary claims to give an honest picture of the closing of the Dunmore textile mill. Ellis interviewed fifteen former mill workers but included in the film only the five who blamed the mill’s owners, omitting the ten whose views were mixed. Therefore, the documentary does not give an honest picture of the closing."],
+ ask:"The critic’s argument requires assuming which one of the following?",
+ parse:{premises:["Ellis interviewed 15 workers.","The film includes only the 5 who blamed the owners and omits the 10 with mixed views."],conclusion:"The documentary does not give an honest picture of the closing.",gap:"Assumes the omitted views would have changed the picture an audience gets."},
+ right:{t:"Including the views of the ten omitted workers would have given viewers a materially different impression of the closing.",why:"Negation test: if the omitted views would have changed nothing important, leaving them out does not make the picture dishonest, and the critic’s conclusion fails."},
+ wrong:[
+ {t:"A documentary can give an honest picture only if it includes every interview its maker conducted.",tag:"Too Strong",n:"Honest films can leave out some interviews. The critic needs only that these omissions mattered."},
+ {t:"Ellis intended to mislead viewers about the causes of the mill’s closing.",tag:"Not Required",n:"A picture can be dishonest in effect without a deliberate intent to deceive."},
+ {t:"The owners of the mill would have given an account of the closing that differed from the workers’ accounts.",tag:"Out of Scope",n:"The owners’ account is not part of the critic’s argument, which concerns the omitted workers."},
+ {t:"Most documentaries about the closing of industrial plants include a range of views from the workers affected.",tag:"Not Required",n:"What most documentaries do is irrelevant to whether this one gives an honest picture."}]},
+{sec:"LR",type:"Must Be True / Inference",pos:2,
+ stem:["At Harbor Valley Hospital, every surgeon certified in robotic surgery is also certified in laparoscopic surgery. Most surgeons certified in laparoscopic surgery work at the north campus. No surgeon who works at the north campus works weekends. Some surgeons certified in robotic surgery work weekends."],
+ ask:"If the statements above are true, which one of the following must also be true?",
+ parse:{premises:["Robotic → laparoscopic.","MOST laparoscopic → north campus.","North campus → NOT weekends (contrapositive: weekends → NOT north campus).","SOME robotic work weekends."],conclusion:"Those weekend robotic surgeons are laparoscopic and do not work at the north campus.",gap:"“Most” does not transfer to the robotic subset, and “some” cannot be turned into “all” or “none.”"},
+ right:{t:"Some surgeons certified in laparoscopic surgery do not work at the north campus.",why:"Some robotic surgeons work weekends, so they are not at the north campus. Being robotic-certified, they are also laparoscopic-certified. So some laparoscopic surgeons are not at the north campus."},
+ wrong:[
+ {t:"Most surgeons certified in robotic surgery work at the north campus.",tag:"Quantifier Misuse",n:"“Most laparoscopic surgeons work at the north campus” does not carry down to the robotic subset, and the weekend group points the other way."},
+ {t:"Some surgeons who work at the north campus are certified in robotic surgery.",tag:"Unsupported",n:"All the robotic surgeons we know about are weekend workers who are off the north campus. Nothing says any robotic surgeon is there."},
+ {t:"Every surgeon who works weekends is certified in robotic surgery.",tag:"Reverses the Conditional",n:"Only some robotic surgeons work weekends. Nothing says all weekend workers are robotic-certified."},
+ {t:"No surgeon certified in robotic surgery works at the north campus.",tag:"Overreach",n:"Only the weekend robotic surgeons are shown to be elsewhere. Other robotic surgeons could be at the north campus."}]},
+{sec:"LR",type:"Parallel Reasoning",pos:3,
+ stem:["Every restaurant that earns a Michelin star has an experienced head chef. Café Ferro has an experienced head chef. Therefore, Café Ferro earns a Michelin star."],
+ ask:"The flawed pattern of reasoning in the argument above is most closely paralleled by which one of the following?",
+ parse:{premises:["Michelin star → experienced head chef (A → B).","Café Ferro has an experienced head chef (B)."],conclusion:"Café Ferro earns a star (A).",gap:"Affirming the consequent: it treats a necessary condition (B) as sufficient for the outcome (A)."},
+ right:{t:"Every ship that is seaworthy has been recently inspected. The Marlowe has been recently inspected. Therefore, the Marlowe is seaworthy.",why:"Same flaw, same shape: A → B, B, therefore A."},
+ wrong:[
+ {t:"Every ship that is seaworthy has been recently inspected. The Marlowe is seaworthy. Therefore, the Marlowe has been recently inspected.",tag:"Valid",n:"This is a correct application of the conditional (A, therefore B). It is not flawed."},
+ {t:"Every ship that is seaworthy has been recently inspected. The Marlowe has not been recently inspected. Therefore, the Marlowe is not seaworthy.",tag:"Valid",n:"A correct contrapositive (not B, therefore not A). Not flawed."},
+ {t:"Every ship that is seaworthy has been recently inspected. The Marlowe is not seaworthy. Therefore, the Marlowe has not been recently inspected.",tag:"Different Flaw",n:"This denies the antecedent (not A, therefore not B). Flawed, but a different flaw from the stimulus."},
+ {t:"Most ships that are seaworthy have been recently inspected. The Marlowe is seaworthy. Therefore, the Marlowe has probably been recently inspected.",tag:"Reasonable",n:"A cautious inference from a “most” statement to a “probably” conclusion. It is not the flaw in the stimulus."}]},
+{sec:"RC",type:"RC · Main Point",pos:1,ref:"[4]",
+ ask:"Which one of the following most accurately expresses the main point of the passage?",
+ parse:{ref:"Paragraph [1] sets out the strong and weak hypotheses. [2] and [3] present the evidence and the two sides’ responses. [4] states the author’s point: the dispute persists because each side defines its terms to suit itself, and a shared standard is needed."},
+ right:{t:"The debate over whether language shapes thought persists partly because the two sides disagree on how large and lasting an effect must be to count, so more demonstrations alone will not settle it.",why:"Paragraph [4] is the author’s own voice and says exactly this. The earlier paragraphs give the background to it."},
+ wrong:[
+ {t:"Experiments on color perception have established that language permanently changes the way speakers perceive the world.",tag:"Too Strong",n:"The experiments are described as showing a small effect that vanishes with a verbal task. The passage says no permanent change has been shown."},
+ {t:"Skeptics are right that language has only a trivial effect on thought and that the debate should be closed.",tag:"One-Sided",n:"The author faults both sides in [4] and does not take the skeptics’ side."},
+ {t:"The hypothesis that language shapes thought should be dismissed as untestable.",tag:"Outdated View",n:"That was the early twentieth-century view in [1]. The author describes later, weaker versions as faring better."},
+ {t:"Linguistic determinism, though refuted in its strong form, remains the best explanation of the color experiments.",tag:"Distortion",n:"The author does not call determinism the best explanation. The experiments are linked to a weaker claim."}]},
+{sec:"RC",type:"RC · Author’s Attitude",pos:3,ref:"[4]",
+ ask:"Which one of the following best describes the author’s attitude toward the two sides in the dispute described in the passage?",
+ parse:{ref:"Paragraph [4]: “each side defines its terms to favor its own conclusion.” Both the skeptics’ and the proponents’ readings of the same erasure are criticized."},
+ right:{t:"evenhanded criticism, faulting both sides for how they interpret the same evidence",why:"The author notes that each camp reads the verbal-interference result to suit its own view, and calls for a neutral standard. The criticism is balanced."},
+ wrong:[
+ {t:"sympathy for the skeptics, whose position the author considers better supported",tag:"Unsupported",n:"The author never says the skeptics’ position is better supported, and criticizes their reading in [4]."},
+ {t:"sympathy for the proponents, whose position the author considers better supported",tag:"Unsupported",n:"The proponents’ reading is likewise criticized in [4]."},
+ {t:"indifference to the dispute, which the author regards as purely verbal",tag:"Wrong Tone",n:"The author proposes what is needed to settle it, which shows engagement. “Purely verbal” is also too strong."},
+ {t:"contempt for both sides for pursuing a question that cannot be answered",tag:"Too Extreme",n:"The author thinks the question can be settled with an agreed standard. Contempt is not supported."}]},
+{sec:"RC",type:"RC · Inference / Detail",pos:2,ref:"[2]",
+ ask:"According to the passage, the experiments comparing Russian and English speakers found which one of the following?",
+ parse:{ref:"Paragraph [2]: Russian speakers were slightly faster at discriminating shades straddling the light-blue/dark-blue boundary, and the advantage disappeared when participants had to repeat a string of digits during the task."},
+ right:{t:"The Russian speakers’ advantage in discriminating shades disappeared when participants had to perform a verbal task at the same time.",why:"This is stated directly in [2]: the advantage disappears when participants must repeat digits during the task."},
+ wrong:[
+ {t:"Russian speakers were faster than English speakers at discriminating all pairs of shades.",tag:"Distortion",n:"The advantage was for shades straddling the light-blue/dark-blue boundary, not all pairs."},
+ {t:"English speakers were unable to tell light blue from dark blue.",tag:"Too Strong",n:"English lacks separate basic terms but its speakers could still discriminate. The passage says the Russian advantage was slight."},
+ {t:"The Russian speakers’ advantage grew when the digit task was added.",tag:"Opposite",n:"The advantage disappeared, it did not grow."},
+ {t:"The Russian speakers’ advantage was large enough to suggest a permanent difference in perception.",tag:"Contradicted",n:"The advantage was small and the passage says it suggests an online verbal strategy rather than a permanent alteration."}]},
+{sec:"RC",type:"RC · Application",pos:4,ref:"[3]",
+ ask:"Which one of the following is most analogous to the reasoning that the proponents offer in the third paragraph?",
+ parse:{ref:"Paragraph [3]: proponents argue that a small bias, repeated thousands of times a day, can accumulate into a large, durable difference, like a slightly different ship’s heading over a long voyage."},
+ right:{t:"A household that lowers its thermostat by one degree finds the savings on any one day trivial but substantial over a full year.",why:"Same structure: a tiny effect that looks negligible at each moment adds up through repetition into a significant result."},
+ wrong:[
+ {t:"An investor whose single large purchase doubles in value in one year.",tag:"No Accumulation",n:"A single large effect is the opposite of many small effects adding up."},
+ {t:"A sprinter who wins a race by a few hundredths of a second and then loses the next race by a similar margin.",tag:"Opposite",n:"The small differences cancel out here, instead of accumulating."},
+ {t:"A reviewer who dismisses a study because of the identity of the group that funded it.",tag:"Wrong Analogy",n:"This concerns rejecting evidence on irrelevant grounds, not accumulation of small effects."},
+ {t:"A researcher who changes the standard for success after seeing her results.",tag:"Mirrors Paragraph [4]",n:"This resembles the author’s complaint in [4] that each side defines terms to suit itself, not the proponents’ argument in [3]."}]}
+];
+const TOPIC3="Language and thought, rail and car ownership, hospital surgeons";
+const SETS=[{id:1,topic:TOPIC1,passage:PASSAGE1,Q:build(RAW1)},{id:2,topic:TOPIC2,passage:PASSAGE2,Q:build(RAW2)},{id:3,topic:TOPIC3,passage:PASSAGE3,Q:build(RAW3)}];
+let CS=SETS[0],pickedSet=1;
+const SEC={LR:{name:"Logical Reasoning",n:"Section 1",idx:[0,1,2,3,4,5],mins:12},RC:{name:"Reading Comprehension",n:"Section 2",idx:[6,7,8,9],mins:10}};
+const SCALE=[120,123,127,132,137,143,149,155,162,170,180];
+
+/* ───────── State ───────── */
+let S=null;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const $=(s,r=document)=>r.querySelector(s);
+function fresh(mode,setId){
+  CS=SETS[setId-1];
+  return {screen:"test",mode,set:setId,cur:0,sec:"LR",done:{LR:false,RC:false},
+    ans:Array(10).fill(null),flag:Array(10).fill(false),elim:Array.from({length:10},()=>Array(5).fill(false)),
+    hl:{},hide:false,size:"M",left:{LR:SEC.LR.mins*60,RC:SEC.RC.mins*60},modal:null,rv:0,tick:null};
+}
+function fmt(t){t=Math.max(0,t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function sizeVar(){return {S:"15px",M:"17px",L:"20px"}[S.size]}
+
+/* ───────── Screens ───────── */
+const KEY="bear-lsat-attempts-v1";let mem=[];
+function loadAtt(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v)&&(v.length||!mem.length))return v}catch(_){}return mem}
+function saveAtt(a){const list=loadAtt();list.unshift(a);mem=list;try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,100)))}catch(_){}}
+function dstr(ts){return new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function mistakeList(){
+  const seen={},out=[];
+  loadAtt().forEach(a=>{const set=SETS[a.set-1];if(!set)return;set.Q.forEach(q=>{const k=a.set+"-"+q.id;if(seen[k])return;seen[k]=1;if(a.ans[q.id]!==q.pos)out.push({set:a.set,id:q.id,mine:a.ans[q.id],ts:a.ts})})});
+  return out;
+}
+function startScreen(){
+  S=null;clearInterval(window.__tick);
+  const att=loadAtt(),mist=mistakeList();
+  const rows=att.slice(0,12).map(a=>`<tr><td>${dstr(a.ts)}</td><td>Set ${a.set}</td><td>${a.mode==="timed"?"Timed":"Untimed"}</td><td><b>${a.scaled}</b> <span style="color:var(--ink3)">· ${a.correct}/10</span></td><td style="text-align:right"><button class="btn" style="padding:6px 12px;font-size:12.5px" data-act="viewatt" data-i="${a.id}">Review</button></td></tr>`).join("");
+  $("#app").innerHTML=`<div class="start">
+  <div class="qtype" style="margin-bottom:10px">Bear College · LSAT Practice</div>
+  <h1>LSAT Diagnostic Mini-Test</h1>
+  <p class="sub">Ten original questions per set, in two sections built in the style of the digital LSAT: 6 Logical Reasoning and 4 Reading Comprehension. Every attempt is saved on this device so you can go back to your mistakes, with a full explanation of every answer choice.</p>
+  <div class="qtype" style="margin:0 0 8px">1 · Choose a set</div>
+  <div class="modes" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${SETS.map(s=>`<button class="mode ${pickedSet===s.id?"on":""}" data-act="pickset" data-i="${s.id}"><b>Mock ${s.id}</b><span>${esc(s.topic)}</span></button>`).join("")}</div>
+  <div class="qtype" style="margin:18px 0 8px">2 · Choose a mode</div>
+  <div class="modes">
+   <button class="mode" data-act="start" data-mode="timed"><b>Timed 22-Minute Mini-Test</b><span>Logical Reasoning 12:00, then Reading Comprehension 10:00. Sections lock when submitted, like the real exam.</span></button>
+   <button class="mode" data-act="start" data-mode="untimed"><b>Untimed Practice Mode</b><span>No clock. Move freely between all ten questions and take your time with the reasoning.</span></button>
+  </div>
+  <div class="tips"><b>Tools:</b> select text to highlight it in yellow or pink · click <b>✕</b> or right-click an answer to cross it out · <b>Flag</b> a question for review · hide the timer if watching it hurts your pace · change the text size at the top.</div>
+  ${att.length?`<h2>Your attempts</h2><div class="card"><table>${rows}</table>
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn pri" data-act="mistakes" ${mist.length?"":"disabled"}>Review all my mistakes (${mist.length})</button><button class="btn" data-act="clear">Clear saved attempts</button></div>
+   <div class="note">Saved in this browser only. Clearing site data removes them.</div></div>`:""}
+  </div>`;
+}
+function topbar(){
+  const timed=S.mode==="timed", sec=SEC[S.sec];
+  const t=S.left[S.sec];
+  const low=t<=60;
+  const showT=timed&&(!S.hide||low);
+  return `<div class="top">
+   <div><div class="title">LSAT Diagnostic Mini-Test</div><div class="sec">${timed?sec.n+" · "+sec.name:"Untimed practice · all questions"}</div></div>
+   <div class="sp"></div>
+   ${timed?`<div class="timer ${low?"low":""}" id="timer">${showT?fmt(t):"––:––"}</div><button class="tbtn ${S.hide?"on":""}" data-act="hide">${S.hide?"Show Timer":"Hide Timer"}</button>`:""}
+   <div class="sizes" role="group" aria-label="Text size">${["S","M","L"].map(z=>`<button class="tbtn ${S.size===z?"on":""}" data-act="size" data-v="${z}">${{S:"Small",M:"Medium",L:"Large"}[z]}</button>`).join("")}</div>
+   <button class="submit" data-act="submit">${timed?"Submit Section":"Submit Test"}</button>
+  </div>`;
+}
+function stimHTML(q){
+  const k="q"+q.id;
+  const base=q.stem.map(p=>`<p>${esc(p)}</p>`).join("");
+  return `<div class="stim hl-zone" data-key="${k}">${S.hl[k]||base}</div>`;
+}
+function passageHTML(){
+  const base=CS.passage.map((p,i)=>`<p><span class="pn">[${i+1}]</span>${esc(p)}</p>`).join("");
+  return `<div class="stim passage hl-zone" data-key="passage">${S.hl.passage||base}</div>`;
+}
+function choicesHTML(q){
+  return `<div class="choices">${q.choices.map((c,i)=>`<div class="choice ${S.ans[q.id]===i?"sel":""} ${S.elim[q.id][i]?"x":""}" data-act="pick" data-i="${i}" role="radio" aria-checked="${S.ans[q.id]===i}"><span class="letter">${L[i]}</span><span class="ctext">${esc(c)}</span><button class="xb" data-act="elim" data-i="${i}" title="Cross out this choice" aria-label="Cross out choice ${L[i]}">✕</button></div>`).join("")}</div><div class="hint">Right-click a choice (or tap ✕) to cross it out.</div>`;
+}
+function questionHTML(q){
+  return `<div class="qmeta"><span class="qnum">Question ${q.id+1}</span><span class="qtype">${esc(q.type)}</span>
+   <button class="flag ${S.flag[q.id]?"on":""}" data-act="flag" aria-pressed="${S.flag[q.id]}">⚑ ${S.flag[q.id]?"Flagged":"Flag for Review"}</button></div>`;
+}
+function navHTML(){
+  const timed=S.mode==="timed";
+  const pills=CS.Q.map(q=>{
+    const locked=timed&&(q.sec!==S.sec);
+    const cls=["pill",S.ans[q.id]!==null?"ans":"",S.cur===q.id?"cur":"",locked?"lock":""].join(" ");
+    return `<button class="${cls}" data-act="go" data-i="${q.id}" ${locked?"disabled":""} aria-label="Question ${q.id+1}${S.ans[q.id]!==null?", answered":", unanswered"}${S.flag[q.id]?", flagged":""}">${q.id+1}${S.flag[q.id]?'<span class="fl">⚑</span>':""}</button>`;
+  }).join("");
+  const range=timed?SEC[S.sec].idx:CS.Q.map(q=>q.id);
+  const first=range[0],last=range[range.length-1];
+  return `<div class="nav"><button class="step" data-act="prev" ${S.cur<=first?"disabled":""}>← Previous</button><div class="pills">${pills}</div><button class="step" data-act="next" ${S.cur>=last?"disabled":""}>Next →</button>
+   <div class="legend"><span><i style="background:#0F172A;border-color:#0F172A"></i>Answered</span><span><i></i>Unanswered</span><span><i style="outline:2px solid #60A5FA;border-color:#fff"></i>Current</span><span><i style="background:#F59E0B;border-color:#F59E0B"></i>Flagged</span></div></div>`;
+}
+function modalHTML(){
+  if(!S.modal)return "";
+  const m=S.modal;
+  return `<div class="modal-bg"><div class="modal" role="dialog" aria-modal="true"><h3>${esc(m.title)}</h3>${m.body.map(b=>`<p>${esc(b)}</p>`).join("")}<div class="row"><button class="btn" data-act="mcancel">${esc(m.cancel||"Keep Working")}</button><button class="btn pri" data-act="mok">${esc(m.ok)}</button></div></div></div>`;
+}
+function renderTest(){
+  if(S.screen!=="test")return;
+  const q=CS.Q[S.cur];
+  document.documentElement.style.setProperty("--fs",sizeVar());
+  let main;
+  if(q.sec==="RC"){
+    main=`<main><div class="split"><div class="pane left">${passageHTML()}</div><div class="pane">${questionHTML(q)}<div class="ask" style="margin-top:6px">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
+  }else{
+    main=`<main><div class="single"><div class="card">${questionHTML(q)}${stimHTML(q)}<div class="ask">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
+  }
+  $("#app").innerHTML=topbar()+main+navHTML()+modalHTML();
+}
+
+/* ───────── Flow ───────── */
+function startTimer(){
+  clearInterval(S&&S.tick);
+  S.tick=setInterval(()=>{
+    if(!S||S.screen!=="test"||S.mode!=="timed"||S.modal)return;
+    S.left[S.sec]--;
+    const el=$("#timer");
+    if(el){const t=S.left[S.sec];const low=t<=60;el.textContent=(!S.hide||low)?fmt(t):"––:––";el.classList.toggle("low",low);}
+    if(S.left[S.sec]<=0)finishSection(true);
+  },1000);
+}
+function finishSection(auto){
+  S.modal=null;
+  if(S.mode==="timed"&&S.sec==="LR"){
+    S.done.LR=true;S.sec="RC";S.cur=6;renderTest();
+    if(auto)S.modal={title:"Time is up for Section 1",body:["Your Logical Reasoning answers were submitted. Section 2 starts now."],ok:"Begin Section 2",cancel:"Close"},renderTest();
+  }else{showResults();}
+}
+function askSubmit(){
+  const timed=S.mode==="timed";
+  const idx=timed?SEC[S.sec].idx:CS.Q.map(q=>q.id);
+  const un=idx.filter(i=>S.ans[i]===null).length, fl=idx.filter(i=>S.flag[i]).length;
+  const last=!timed||S.sec==="RC";
+  S.modal={title:last?"Submit the test?":"Submit Section 1?",
+    body:[un?`You have ${un} unanswered question${un>1?"s":""}.`:"All questions in this section are answered.",fl?`${fl} flagged for review.`:"No questions flagged.",last?"You will see your score report next.":"You cannot return to this section after you submit it."],
+    ok:last?"Submit Test":"Submit Section",cancel:"Keep Working",act:"finish"};
+  renderTest();
+}
+function score(){
+  const ok=CS.Q.map(q=>S.ans[q.id]===q.pos);
+  const correct=ok.filter(Boolean).length;
+  return {ok,correct,lr:SEC.LR.idx.filter(i=>ok[i]).length,rc:SEC.RC.idx.filter(i=>ok[i]).length,un:S.ans.filter(a=>a===null).length};
+}
+
+/* ───────── Results ───────── */
+const GEN_PROMPT=`Create a new case set for my Bear College LSAT diagnostic mini-test. Keep the exact same format: 6 original Logical Reasoning questions (Flaw in the Reasoning, Strengthen, Weaken, Necessary Assumption, Must Be True / Inference with conditional logic and quantifiers, Parallel Reasoning) and 1 original 400–450 word Reading Comprehension passage with numbered paragraphs [1]–[4] and 4 questions (Main Point, Author’s Attitude, Specific Detail / Inference, Application). Use different topics from the last set. For each question give five choices (A–E), the correct answer, a premise/conclusion breakdown (or paragraph reference), why the correct answer is right, and a trap analysis for every wrong choice (e.g. Out of Scope, Reverses the Conditional, Too Strong). Then add the new content to the lsat page as a new set (a RAW4 array, a PASSAGE4 array, and an entry in the SETS list).`;
+function showResults(){
+  clearInterval(S.tick);
+  const r=score(),att={id:Date.now(),ts:Date.now(),set:S.set,mode:S.mode,ans:S.ans.slice(),correct:r.correct,lr:r.lr,rc:r.rc,scaled:SCALE[r.correct]};
+  saveAtt(att);S.attempt=att;S.screen="results";S.modal=null;S.rv=0;rerender();window.scrollTo(0,0);
+}
+function viewAttempt(att){
+  CS=SETS[att.set-1];
+  S={screen:"results",mode:att.mode,set:att.set,ans:att.ans.slice(),rv:0,tick:null,attempt:att};
+  rerender();window.scrollTo(0,0);
+}
+function openMistakes(){
+  const list=mistakeList();if(!list.length)return;
+  S={screen:"mistakes",mist:list,rv:0,tick:null};rerender();window.scrollTo(0,0);
+}
+function rerender(){S.screen==="mistakes"?renderMistakes():renderResults()}
+function reviewCard(set,q,mine,prevOff,nextOff,extra){
+  const ok=mine===q.pos;
+  const passage=q.sec==="RC"?`<details class="box" style="background:#fff;border:1px solid var(--line)"><summary style="cursor:pointer;font-weight:700">Show passage</summary><div class="stim passage" style="margin-top:12px">${set.passage.map((p,i)=>`<p><span class="pn">[${i+1}]</span>${esc(p)}</p>`).join("")}</div></details>`:"";
+  const parse=q.sec==="LR"
+   ?`<div class="box parse"><h4>Premise / Conclusion Breakdown</h4><ul>${q.parse.premises.map(p=>`<li><b>Premise:</b> ${esc(p)}</li>`).join("")}<li><b>${q.type==="Must Be True / Inference"?"Key link":"Conclusion"}:</b> ${esc(q.parse.conclusion)}</li><li><b>${q.type==="Parallel Reasoning"?"Structure":"The gap"}:</b> ${esc(q.parse.gap)}</li></ul></div>`
+   :`<div class="box parse"><h4>Paragraph Reference · ${esc(q.ref)}</h4>${esc(q.parse.ref)}</div>`;
+  const traps=q.choices.map((c,i)=>{
+    const right=i===q.pos,my=mine===i;
+    const nt=q.notes[i];
+    return `<div class="trap ${right?"right":""} ${my&&!right?"mine":""}"><span class="l">${L[i]}</span><div>${right?'<span class="tag c">CORRECT</span>':`<span class="tag t">${esc(nt.tag.toUpperCase())}</span>`}${my?'<span class="tag m">YOUR ANSWER</span>':""}<div style="color:var(--ink2);margin:4px 0 4px">${esc(c)}</div><div>${right?esc(q.why):esc(nt.n)}</div></div></div>`;
+  }).join("");
+  return `<div class="card">
+    <div class="qmeta"><span class="qnum">${extra||"Question "+(q.id+1)}</span><span class="qtype">${esc(q.type)}</span><span class="tag ${ok?"c":"t"}" style="margin-left:auto">${mine===null?"UNANSWERED":ok?"CORRECT":"INCORRECT"}</span></div>
+    ${q.sec==="LR"?`<div class="stim">${q.stem.map(p=>`<p>${esc(p)}</p>`).join("")}</div>`:passage}
+    <div class="ask">${esc(q.ask)}</div>
+    ${parse}
+    <div class="box why"><h4>Why ${L[q.pos]} is right</h4>${esc(q.why)}</div>
+    <h4 style="margin:18px 0 0;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--red)">Trap analysis · every choice</h4>
+    ${traps}
+    <div style="display:flex;justify-content:space-between;margin-top:16px"><button class="btn" data-act="rvprev" ${prevOff?"disabled":""}>← Previous</button><button class="btn" data-act="rvnext" ${nextOff?"disabled":""}>Next →</button></div>
+   </div>`;
+}
+function typeTable(stats){
+  return Object.entries(stats).map(([k,v])=>`<tr><td>${esc(k)}</td><td style="width:70px">${v.c}/${v.n}</td><td style="width:110px"><div class="bar"><i style="width:${v.c/v.n*100}%"></i></div></td></tr>`).join("");
+}
+function renderResults(){
+  document.documentElement.style.setProperty("--fs","17px");
+  const r=score(),est=SCALE[r.correct],att=S.attempt;
+  const types={};CS.Q.forEach(q=>{const k=q.type;(types[k]=types[k]||{n:0,c:0});types[k].n++;if(r.ok[q.id])types[k].c++});
+  const q=CS.Q[S.rv],mine=S.ans[q.id];
+  const pills=CS.Q.map(x=>`<button class="rvpill ${r.ok[x.id]?"ok":"no"} ${S.rv===x.id?"cur":""}" data-act="rv" data-i="${x.id}">${x.id+1}</button>`).join("");
+  $("#app").innerHTML=`<div class="res">
+   <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-act="home">← All attempts</button><span style="color:var(--ink3);font-size:13px">Mock ${S.set} · ${S.mode==="timed"?"Timed":"Untimed"} · ${att?dstr(att.ts):""} · saved on this device</span></div>
+   <div class="hero"><div class="score"><small>Estimated scaled score</small>${est}</div><div><div style="font-size:18px;font-weight:700">${r.correct} of 10 correct${r.un?` · ${r.un} unanswered`:""}</div><div style="color:#CBD5E1;margin-top:6px;line-height:1.55;font-size:14px">Rough estimate on the 120–180 scale from ten questions. Use it to spot patterns, not to predict a real score.</div></div></div>
+   <div class="grid2">
+    <div class="card"><b>By section</b><table style="margin-top:8px"><tr><td>Logical Reasoning</td><td style="width:60px">${r.lr}/6</td><td style="width:110px"><div class="bar"><i style="width:${r.lr/6*100}%"></i></div></td></tr><tr><td>Reading Comprehension</td><td>${r.rc}/4</td><td><div class="bar"><i style="width:${r.rc/4*100}%"></i></div></td></tr></table></div>
+    <div class="card"><b>By question type</b><table style="margin-top:8px">${typeTable(types)}</table></div>
+   </div>
+   <h2>Question-by-question review</h2>
+   <div class="rvpills">${pills}</div>
+   ${reviewCard(CS,q,mine,S.rv===0,S.rv===9)}
+   <h2>Practice more</h2>
+   <div class="card" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" data-act="retake">Retake this set</button><button class="btn" data-act="mistakes">Review all my mistakes</button><button class="btn" data-act="home">Choose another set</button></div>
+   <h2>Generate a new case set</h2>
+   <div class="card"><p style="margin:0 0 10px;line-height:1.6;color:var(--ink2)">To get fresh scenarios, copy the prompt below, paste it to Claude, and ask it to swap the new questions into this page.</p>
+    <textarea class="gen" id="gen" readonly>${esc(GEN_PROMPT)}</textarea>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-act="copy">Copy prompt</button></div><div class="note" id="copied"></div></div>
+  </div>`;
+}
+function renderMistakes(){
+  document.documentElement.style.setProperty("--fs","17px");
+  const list=S.mist,m=list[S.rv],set=SETS[m.set-1],q=set.Q[m.id];
+  const stats={};loadAtt().forEach(a=>{const s=SETS[a.set-1];if(!s)return;s.Q.forEach(x=>{(stats[x.type]=stats[x.type]||{n:0,c:0});stats[x.type].n++;if(a.ans[x.id]===x.pos)stats[x.type].c++})});
+  const worst=Object.entries(stats).filter(([,v])=>v.n-v.c>0).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,3).map(([k,v])=>`${k} (${v.c}/${v.n})`);
+  const pills=list.map((x,i)=>`<button class="rvpill no ${S.rv===i?"cur":""}" data-act="rv" data-i="${i}">${i+1}</button>`).join("");
+  $("#app").innerHTML=`<div class="res">
+   <div style="margin-bottom:12px"><button class="btn" data-act="home">← All attempts</button></div>
+   <div class="hero" style="grid-template-columns:1fr"><div><div style="font-size:22px;font-weight:800">${list.length} question${list.length>1?"s":""} to learn</div><div style="color:#CBD5E1;margin-top:6px;line-height:1.55;font-size:14px">Every question you missed or skipped in your latest attempt at it, across all saved attempts. Get one right on a later attempt and it drops off this list.${worst.length?`<br>Weakest types so far: <b style="color:#fff">${esc(worst.join(" · "))}</b>`:""}</div></div></div>
+   <div class="grid2"><div class="card" style="grid-column:1/-1"><b>Accuracy by question type, all attempts</b><table style="margin-top:8px">${typeTable(stats)}</table></div></div>
+   <h2>Review your mistakes</h2>
+   <div class="rvpills">${pills}</div>
+   <div class="note" style="margin:0 0 10px">Mock ${m.set} · attempt on ${dstr(m.ts)}</div>
+   ${reviewCard(set,q,m.mine,S.rv===0,S.rv===list.length-1,"Mock "+m.set+" · Q"+(q.id+1))}
+  </div>`;
+}
+/* ───────── Events ───────── */
+document.addEventListener("click",e=>{
+  const hb=e.target.closest("#hltb button");
+  if(hb){applyHL(hb.dataset.hl);return}
+  const el=e.target.closest("[data-act]");
+  if(!el)return;
+  const a=el.dataset.act,i=+el.dataset.i;
+  if(a==="pickset"){pickedSet=i;startScreen();return}
+  if(a==="viewatt"){const at=loadAtt().find(x=>x.id===i);if(at)viewAttempt(at);return}
+  if(a==="mistakes"){openMistakes();return}
+  if(a==="clear"){if(el.dataset.sure){mem=[];try{localStorage.removeItem(KEY)}catch(_){}startScreen()}else{el.dataset.sure="1";el.textContent="Click again to delete all attempts"}return}
+  if(a==="start"){S=fresh(el.dataset.mode,pickedSet);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0)}
+  else if(!S)return;
+  else if(a==="pick"){if(e.target.closest(".xb"))return;S.ans[S.cur]=S.ans[S.cur]===i?null:i;renderTest()}
+  else if(a==="elim"){e.stopPropagation();S.elim[S.cur][i]=!S.elim[S.cur][i];renderTest()}
+  else if(a==="flag"){S.flag[S.cur]=!S.flag[S.cur];renderTest()}
+  else if(a==="go"){S.cur=i;renderTest();window.scrollTo(0,0)}
+  else if(a==="prev"){S.cur--;renderTest();window.scrollTo(0,0)}
+  else if(a==="next"){S.cur++;renderTest();window.scrollTo(0,0)}
+  else if(a==="hide"){S.hide=!S.hide;renderTest()}
+  else if(a==="size"){S.size=el.dataset.v;renderTest()}
+  else if(a==="submit")askSubmit();
+  else if(a==="mcancel"){S.modal=null;renderTest()}
+  else if(a==="mok"){const m=S.modal;S.modal=null;if(m&&m.act==="finish")finishSection(false);else renderTest()}
+  else if(a==="rv"){S.rv=i;rerender()}
+  else if(a==="rvprev"){S.rv--;rerender()}
+  else if(a==="rvnext"){S.rv++;rerender()}
+  else if(a==="retake"){const m=S.mode,st=S.set;S=fresh(m,st);renderTest();if(m==="timed")startTimer();window.scrollTo(0,0)}
+  else if(a==="home"){clearInterval(S.tick);startScreen()}
+  else if(a==="copy"){
+    const ta=$("#gen");let ok=false;
+    try{navigator.clipboard.writeText(ta.value);ok=true}catch(_){}
+    if(!ok){ta.select();try{ok=document.execCommand("copy")}catch(_){}}
+    $("#copied").textContent=ok?"Copied. Paste it to Claude.":"Select the text above and copy it manually.";
+  }
+});
+document.addEventListener("contextmenu",e=>{
+  const c=e.target.closest(".choice");
+  if(c&&S&&S.screen==="test"){e.preventDefault();S.elim[S.cur][+c.dataset.i]=!S.elim[S.cur][+c.dataset.i];renderTest()}
+});
+
+/* ───────── Highlighting ───────── */
+let pending=null;
+document.addEventListener("mouseup",()=>setTimeout(checkSel,0));
+document.addEventListener("touchend",()=>setTimeout(checkSel,250));
+document.addEventListener("mousedown",e=>{if(!e.target.closest("#hltb"))hideTB()});
+function hideTB(){$("#hltb").style.display="none"}
+function checkSel(){
+  if(!S||S.screen!=="test")return hideTB();
+  const sel=window.getSelection();
+  if(!sel||sel.isCollapsed||!sel.rangeCount)return hideTB();
+  const r=sel.getRangeAt(0);
+  const node=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentNode;
+  const zone=node.closest&&node.closest(".hl-zone");
+  if(!zone)return hideTB();
+  pending={range:r.cloneRange(),zone};
+  const b=r.getBoundingClientRect(),tb=$("#hltb");
+  tb.style.display="flex";
+  tb.style.left=Math.max(8,Math.min(innerWidth-190,b.left+b.width/2-90))+"px";
+  tb.style.top=Math.max(8,b.top-48)+"px";
+}
+function applyHL(kind){
+  if(!pending)return;
+  const {range,zone}=pending;
+  if(kind==="x")unwrap(range,zone);else wrap(range,kind);
+  S.hl[zone.dataset.key]=zone.innerHTML;
+  window.getSelection().removeAllRanges();pending=null;hideTB();
+}
+function wrap(range,cls){
+  const root=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentNode;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+  while(w.nextNode()){const n=w.currentNode;if(range.intersectsNode(n)&&n.nodeValue.trim()!=="")nodes.push(n)}
+  nodes.forEach(n=>{
+    let s=0,e=n.nodeValue.length;
+    if(n===range.startContainer)s=range.startOffset;
+    if(n===range.endContainer)e=range.endOffset;
+    if(s>=e)return;
+    let t=n;
+    if(s>0)t=n.splitText(s);
+    if(e-s<t.nodeValue.length)t.splitText(e-s);
+    const sp=document.createElement("span");sp.className="hl "+cls;
+    t.parentNode.insertBefore(sp,t);sp.appendChild(t);
+  });
+}
+function unwrap(range,zone){
+  zone.querySelectorAll(".hl").forEach(sp=>{
+    if(range.intersectsNode(sp)){const p=sp.parentNode;while(sp.firstChild)p.insertBefore(sp.firstChild,sp);p.removeChild(sp);p.normalize()}
+  });
+}
+startScreen();
+</script>
+</body>
+</html>
