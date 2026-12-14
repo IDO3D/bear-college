@@ -7,8 +7,8 @@ import { AnimatePresence, animate, motion, useMotionValue, useTransform } from '
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
-import { accelApplies, crossoverAge, fmt, fmtFull, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
-import { WorkNowCard, type WorkNowView } from './components/WorkNow';
+import { accelApplies, crossoverAge, fmt, fmtFull, fmtPct, GRADE_AGE, roiGrade, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
+import { GradeChip, WorkNowCard, type WorkNowView } from './components/WorkNow';
 import { LawPaths, Loans, Method, Scholarships, type PathStat } from './components/Drawer';
 import { TrajectoryChart, type View } from './components/TrajectoryChart';
 import { Goal } from './components/RoadToMillion';
@@ -212,6 +212,14 @@ export default function App() {
   const setActive = (id: string) => (kind === 'phd' ? setActivePhd(id) : kind === 'ms' ? setActiveMs(id) : setActiveLaw(id));
   const results = useMemo(() => Object.fromEntries(schools.map((sc) => [sc.id, simulate(sc, track, s)])), [schools, track, s]) as Record<string, Result>;
   const active = results[activeId] ?? results[schools[0].id];
+  // ROI grade per school: net worth at 60 vs. skipping grad school and working now
+  const grades = useMemo(() => {
+    const major = BACHELOR_MAJORS.find((m) => m.id === s.baseMajor) ?? matchMajor(profile.field);
+    const w = simulateWorkNow(s, s.baseSalary ?? major.salary);
+    const at = (rows: { age: number; netWorth: number }[]) => { const age = Math.min(GRADE_AGE, rows[rows.length - 1].age); return rows.find((x) => x.age === age)!.netWorth; };
+    const wNW = at(w.rows);
+    return Object.fromEntries(schools.map((sc) => [sc.id, roiGrade(at(simulate(sc, track, s, 45, false).rows), wNW)])) as Record<string, { pct: number; grade: string }>;
+  }, [schools, track, s, profile.field]);
   const activeKey = `${active.school.id}|${track}`;
   const label = (id: string, t: Track) => { const sc = SCHOOLS.find((x) => x.id === id)!; return `${sc.short}${TRACK_SUFFIX[sc.kind === 'law' ? t : sc.kind]}`; };
   const series = useMemo(() => [activeKey, ...pinned.filter((k) => k !== activeKey)].slice(0, pro.pro ? 9 : FREE_COMPARE).map((k) => {
@@ -233,7 +241,7 @@ export default function App() {
   };
   const exportPdf = () => {
     if (!pro.pro) { askPro('Exporting your plan as a PDF is part of Pro.'); return; }
-    setSheet(null); exportPlanPdf(active, label(active.school.id, track), userName);
+    setSheet(null); exportPlanPdf(active, label(active.school.id, track), userName, grades[active.school.id]);
   };
   const go = (t: Tab) => { setTab(t); setSheet(null); document.getElementById('root')?.scrollTo(0, 0); };
 
@@ -276,7 +284,7 @@ export default function App() {
               <div key={`${tab}-${refreshKey}`} className="enter">
                   {tab === 'plan' && <PlanTab r={active} track={track} s={s} setS={setS} name={label(active.school.id, track)} userName={userName} results={results} setActive={setActive} go={go} openLawPaths={() => setSheet('lawpaths')} profileField={profile.field} />}
                   {tab === 'compare' && (
-                    <CompareTab track={track} setTrack={setTrack} schools={schools} results={results} activeId={active.school.id} setActive={setActive}
+                    <CompareTab grades={grades} track={track} setTrack={setTrack} schools={schools} results={results} activeId={active.school.id} setActive={setActive}
                       pinned={pinned} togglePin={togglePin} openLawPaths={() => setSheet('lawpaths')} ouRes={ouRes} switchOu={switchOu}
                       series={series} view={view} setView={setView} unpin={(id) => setPinned((p) => p.filter((k) => k !== id))} />
                   )}
@@ -668,7 +676,9 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
     const work = simulateWorkNow(s, salary);
     const grad = simulate(r.school, track, s, 45, false);
     const at = (rows: { age: number; netWorth: number }[]) => (age: number) => rows.find((x) => x.age === age)?.netWorth ?? null;
-    return { major, salary, custom: s.baseSalary != null, crossover: crossoverAge(grad.rows, work.rows, r.schoolYears), gradAt: at(grad.rows), workAt: at(work.rows),
+    const gAge = Math.min(GRADE_AGE, grad.rows[grad.rows.length - 1].age);
+    const { pct, grade } = roiGrade(at(grad.rows)(gAge) ?? 0, at(work.rows)(gAge) ?? 0);
+    return { major, salary, pct, grade, gradeAge: gAge, custom: s.baseSalary != null, crossover: crossoverAge(grad.rows, work.rows, r.schoolYears), gradAt: at(grad.rows), workAt: at(work.rows),
       gradMillion: grad.millionAge, workMillion: work.millionAge, schoolEnd: s.age + r.schoolYears - 1 };
   }, [r, track, s, profileField]);
 
@@ -714,7 +724,12 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
       <section className="greet -mx-2 px-5 pt-5 pb-4 rounded-[30px]" data-testid="greeting">
         <div className="text-[14px]" style={{ color: 'var(--ink-2)' }}>{greeting()}{userName ? ',' : ''}</div>
         <h1 className="display text-[30px] font-semibold tracking-[-.02em] leading-tight">{userName || 'Here’s your plan'}</h1>
-        <p className="text-[13px] mt-1" style={{ color: 'var(--ink-3)' }}>{name} · {r.career.label}</p>
+        <p className="text-[13px] mt-1 flex items-center gap-2 flex-wrap" style={{ color: 'var(--ink-3)' }}>
+          <span>{name} · {r.career.label}</span>
+          <button className="press flex items-center gap-1.5" onClick={() => document.querySelector('[data-testid=worknow]')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} data-testid="greet-grade" aria-label={`ROI grade ${workNow.grade}, ${fmtPct(workNow.pct)} versus working now. Show details`}>
+            <GradeChip grade={workNow.grade} small /><span className="tnum text-[12px]">{fmtPct(workNow.pct)} vs. working now</span>
+          </button>
+        </p>
         <div className="flex items-baseline justify-between mt-5">
           <div className="text-[13px] font-semibold">Your schools</div>
           <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>Best year 10 first · tap to switch</div>
@@ -920,7 +935,8 @@ const SORTS: { id: SortKey; label: string; long: string; unit: string }[] = [
 const metric = (k: SortKey, sc: School, r: Result) =>
   k === 'loans' ? r.debtAtGrad : k === 'tuition' ? sc.tuition : k === 'income' ? r.years.reduce((t, y) => t + y.income, 0) : r.netWorth10;
 
-function CompareTab({ track, setTrack, schools, results, activeId, setActive, pinned, togglePin, openLawPaths, ouRes, switchOu, series, view, setView, unpin }: {
+function CompareTab({ grades, track, setTrack, schools, results, activeId, setActive, pinned, togglePin, openLawPaths, ouRes, switchOu, series, view, setView, unpin }: {
+  grades: Record<string, { pct: number; grade: string }>;
   track: Track; setTrack: (t: Track) => void; schools: School[]; results: Record<string, Result>; activeId: string; setActive: (id: string) => void;
   pinned: string[]; togglePin: (id: string) => void; openLawPaths: () => void; ouRes: boolean; switchOu: (res: boolean) => void;
   series: { key: string; id: string; label: string; result: Result }[]; view: View; setView: (v: View) => void; unpin: (id: string) => void;
@@ -1056,6 +1072,7 @@ function CompareTab({ track, setTrack, schools, results, activeId, setActive, pi
                   <span className="flex-1 min-w-0">
                     <span className="flex items-center gap-1.5 min-w-0">
                       <span className="school text-[17px] font-semibold truncate">{sc.name}</span>
+                      {grades[sc.id] && <GradeChip grade={grades[sc.id].grade} small />}
                       {mine && <Tag>Yours</Tag>}
                       {!mine && pin && si >= 0 && <i className="w-2 h-2 rounded-full shrink-0" style={{ background: pal.series[si] }} title="On the graph" />}
                     </span>

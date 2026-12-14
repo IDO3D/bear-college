@@ -1,8 +1,11 @@
 import { BACHELOR_MAJORS, WORK_NOW_SOURCE, type BachelorMajor } from '../data';
-import { fmt, type Settings } from '../model';
+import { fmt, fmtPct, GRADE_BANDS, type Settings } from '../model';
 
 export interface WorkNowView {
   major: BachelorMajor;
+  pct: number;
+  grade: string;
+  gradeAge: number;
   salary: number;
   custom: boolean;
   crossover: number | null;
@@ -11,6 +14,15 @@ export interface WorkNowView {
   gradMillion: number | null;
   workMillion: number | null;
   schoolEnd: number; // age when grad school ends
+}
+
+/** ROI letter grade, colored by band. */
+export function GradeChip({ grade, small }: { grade: string; small?: boolean }) {
+  const c = grade.startsWith('A') ? 'var(--green)' : grade.startsWith('B') ? 'var(--accent)' : grade.startsWith('C') ? 'var(--gold)' : 'var(--red)';
+  return (
+    <span className={`display shrink-0 inline-grid place-items-center font-semibold tnum ${small ? 'min-w-[28px] h-[22px] px-1.5 text-[12px] rounded-[7px]' : 'min-w-[64px] h-[64px] px-2 text-[30px] rounded-[18px]'}`}
+      style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)`, border: `1px solid color-mix(in srgb, ${c} 35%, transparent)` }} data-grade={grade}>{grade}</span>
+  );
 }
 
 /** Grad school vs. starting work now, on the same assumptions. */
@@ -31,7 +43,15 @@ export function WorkNowCard({ v, s, setS, pathName, colors }: {
         <div className="text-[15px] font-semibold">Grad school vs. working now</div>
         <div className="text-[11px]" style={{ color: 'var(--ink-3)' }}>Same assumptions</div>
       </div>
-      <div className="display text-[22px] font-semibold tracking-tight leading-snug mt-3" data-testid="worknow-head">{head.t}</div>
+      <div className="flex items-center gap-4 mt-3.5">
+        <GradeChip grade={v.grade} />
+        <div className="min-w-0">
+          <div className="text-[11px] font-semibold uppercase tracking-[.12em]" style={{ color: 'var(--ink-3)' }}>ROI grade</div>
+          <div className="display text-[20px] font-semibold tnum leading-tight" data-testid="worknow-pct">{fmtPct(v.pct)} <span className="text-[13px] font-medium" style={{ color: 'var(--ink-3)' }}>net worth at {v.gradeAge}</span></div>
+          <div className="text-[11.5px]" style={{ color: 'var(--ink-3)' }}>vs. working now</div>
+        </div>
+      </div>
+      <div className="display text-[19px] font-semibold tracking-tight leading-snug mt-4" data-testid="worknow-head">{head.t}</div>
       <p className="text-[12.5px] mt-1" style={{ color: 'var(--ink-2)' }}>{head.d}</p>
 
       <div className="mt-4 rounded-[18px] overflow-hidden hairline">
@@ -85,6 +105,13 @@ export function WorkNowCard({ v, s, setS, pathName, colors }: {
           Use the {v.major.label.toLowerCase()} median ({fmt(v.major.salary)})
         </button>
       )}
+      <details className="mt-3 rounded-2xl px-3.5 py-2.5 hairline" style={{ background: 'rgb(var(--fg-rgb) / .02)' }}>
+        <summary className="text-[12.5px] font-medium cursor-pointer" style={{ color: 'var(--ink-2)' }}>How the grade works</summary>
+        <p className="text-[11.5px] mt-2 leading-relaxed" style={{ color: 'var(--ink-3)' }}>
+          The grade compares your net worth at age {v.gradeAge} on this grad-school plan with skipping grad school and working now.
+          {' '}{GRADE_BANDS.map(([min, g]) => `${g} ${min >= 0 ? '+' : '−'}${Math.abs(min)}%`).join(' · ')} · F below −10%. Big leads show as a multiple (3× = three times the net worth).
+        </p>
+      </details>
       <p className="text-[11px] leading-relaxed mt-3" style={{ color: 'var(--ink-3)' }}>
         {v.custom ? 'Your salary.' : `Median for ${v.major.label.toLowerCase()} grads.`} Source: {WORK_NOW_SOURCE}. Both paths use the same raises, taxes, investment return and living costs (capped at 90% of take-home pay); working now has no grad-school loans. Estimates, not financial advice.
       </p>

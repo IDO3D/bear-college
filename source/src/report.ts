@@ -1,9 +1,9 @@
-import { fmtFull, type Result } from './model';
+import { fmtFull, fmtPct, type Result } from './model';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 /** Build the printable plan report. Kept separate so it can be tested without printing. */
-export function reportHTML(r: Result, planName: string, userName: string): string {
+export function reportHTML(r: Result, planName: string, userName: string, roi?: { grade: string; pct: number }): string {
   const today = new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
   const money = (v: number) => `<span class="${v < 0 ? 'neg' : ''}">${fmtFull(v)}</span>`;
   const rows = r.rows.map((y) => `<tr><td>${y.year}</td><td>${y.age}</td><td>${esc(y.phase)}</td><td>${fmtFull(y.income)}</td><td>${fmtFull(y.loanPayments)}</td><td>${fmtFull(y.loanBalance)}</td><td>${fmtFull(y.investments)}</td><td>${money(y.netWorth)}</td></tr>`).join('');
@@ -17,6 +17,7 @@ export function reportHTML(r: Result, planName: string, userName: string): strin
     <div><span>Starting salary</span><b>${fmtFull(r.startingPay)}</b></div>
     <div><span>Net worth, year 10</span><b>${money(r.netWorth10)}</b></div>
     <div><span>Reaches $1 million</span><b>${r.millionAge ? `Age ${r.millionAge}` : 'Not in this plan'}</b></div>
+    ${roi ? `<div><span>ROI grade vs. working now</span><b>${esc(roi.grade)} · ${esc(fmtPct(roi.pct))} at 60</b></div>` : ''}
   </section>
   <h2>Year by year</h2>
   <table><thead><tr><th>Year</th><th>Age</th><th>Phase</th><th>Income</th><th>Loan payments</th><th>Loans left</th><th>Invested</th><th>Net worth</th></tr></thead><tbody>${rows}</tbody></table>
@@ -51,13 +52,13 @@ const PRINT_CSS = `
 }`;
 
 /** Open the browser's print dialog with just the report; people choose "Save as PDF" there. */
-export function exportPlanPdf(r: Result, planName: string, userName: string): void {
+export function exportPlanPdf(r: Result, planName: string, userName: string, roi?: { grade: string; pct: number }): void {
   document.getElementById('bc-print')?.remove();
   document.getElementById('bc-print-css')?.remove();
   const style = document.createElement('style');
   style.id = 'bc-print-css'; style.textContent = PRINT_CSS;
   const box = document.createElement('div');
-  box.id = 'bc-print'; box.innerHTML = reportHTML(r, planName, userName);
+  box.id = 'bc-print'; box.innerHTML = reportHTML(r, planName, userName, roi);
   document.head.appendChild(style); document.body.appendChild(box);
   const prevTitle = document.title;
   document.title = `Bear College plan - ${planName}`;

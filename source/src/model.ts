@@ -309,3 +309,18 @@ export function crossoverAge(grad: { age: number; netWorth: number }[], work: { 
   }
   return null;
 }
+
+/** ROI grade: how much more net worth the grad-school plan has than working now, at age 60. */
+export const GRADE_BANDS: [number, string][] = [[150, 'A+'], [100, 'A'], [60, 'A−'], [40, 'B+'], [25, 'B'], [15, 'B−'], [10, 'C+'], [5, 'C'], [0, 'C−'], [-10, 'D']];
+export const GRADE_AGE = 60;
+export function roiGrade(gradNW: number, workNW: number): { pct: number; grade: string } {
+  const pct = workNW > 0 ? ((gradNW - workNW) / workNW) * 100 : gradNW >= workNW ? Infinity : -Infinity;
+  const band = GRADE_BANDS.find(([min]) => pct >= min);
+  return { pct, grade: band ? band[1] : 'F' };
+}
+/** "+8%", "−12%", or for big leads a multiple: "16× working now". */
+export function fmtPct(p: number): string {
+  if (!Number.isFinite(p)) return p > 0 ? 'Far ahead' : 'Far behind';
+  if (p >= 200) { const x = 1 + p / 100; return `${x >= 10 ? Math.round(x) : x.toFixed(1)}×`; }
+  return `${p >= 0 ? '+' : '−'}${Math.round(Math.abs(p))}%`;
+}
