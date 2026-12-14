@@ -476,6 +476,7 @@ details.tile.fold{background:var(--glass);border:1px solid var(--hair);box-shado
 .more summary::-webkit-details-marker{display:none}
 .more[open] summary{display:none}
 .t-score svg{max-height:120px}
+.tile>svg[viewBox^="0 0 300"]{max-height:170px}
 @media(min-width:821px){
  .bento{grid-template-areas:"hero hero hero hero today today" "score score score score miss miss" "score score score score level level" "streak streak streak skills skills skills" "badges badges badges badges badges badges";align-items:start}
  .bento>.tile{grid-column:auto;grid-row:auto}
@@ -523,6 +524,85 @@ html[data-theme=light] textarea.gen{background:rgba(255,255,255,.7)}
 html[data-theme=light] .unlock{background:linear-gradient(135deg,rgba(230,200,138,.4),rgba(255,255,255,.7));border-color:rgba(184,134,11,.25)}
 html[data-theme=light] .t-hero{background:radial-gradient(80% 120% at 100% 0,rgba(77,163,255,.18),transparent 60%),var(--glass)}
 html[data-theme=light] .hero{background:radial-gradient(70% 90% at 100% 0,rgba(77,163,255,.35),transparent 60%),linear-gradient(160deg,#14275A,#0B1530);color:#fff}
+/* tabs + new screens */
+.has-tabs{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.has-cta{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;z-index:30;left:0;right:0;margin:0 auto;width:max-content;animation:none!important;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:4px;padding:6px;border-radius:99px;background:var(--glass-hi);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);border:1px solid var(--hair);box-shadow:0 18px 40px -12px rgba(0,0,0,.5)}
+.tabbar button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:var(--ink3);border-radius:99px;padding:11px 16px;min-height:48px;font-size:14px;font-weight:600;transition:background .2s,color .2s}
+.tabbar button span{display:none}
+.tabbar button.on{background:var(--blue-soft);color:var(--blue)}
+.tabbar button.on span{display:inline}
+.bento.home{grid-template-areas:none}
+@media(min-width:821px){.bento.home{grid-template-areas:"hero hero hero hero today today" "score score score score miss miss" "score score score score level level" "streak streak streak goals goals goals"}.bento.home>.t-goals{grid-area:goals}}
+.t-goals{grid-column:span 6}
+.goal{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line2)}
+.goal>div{flex:1;min-width:0}.goal b{display:block;font-size:14.5px;font-weight:500}.goal span{font-size:12.5px;color:var(--ink3)}
+.goal .b-ghost.sm{margin:0}
+.gc{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px;color:#071228}
+.goal.ok .gc{background:var(--green);border-color:var(--green)}
+.goal.ok span{color:var(--green)}
+.search{display:flex;align-items:center;gap:10px;padding:0 16px;min-height:52px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur);border:1px solid var(--hair);color:var(--ink3)}
+.search input{flex:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;outline:none;min-height:48px}
+.search:focus-within{border-color:var(--blue)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:28px 2px 12px}
+.sec-h span{font-size:18px;font-weight:500;letter-spacing:-.01em}.sec-h em{font-style:normal}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.cat-t{text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:4px;font:inherit;cursor:pointer;transition:transform .12s,border-color .12s}
+.cat-t:hover{border-color:rgba(77,163,255,.45)}.cat-t:active,.mrow2:active,.srow-b:active{transform:scale(.98)}
+.cic{width:auto;height:auto;display:block;font-size:30px;line-height:1;background:none;margin:2px 0 10px}
+.cat-t.new .cic{filter:grayscale(1);opacity:.55}
+.cic.big{font-size:44px;margin:0 auto 12px;text-align:center}
+.cat-t b{font-size:15px;font-weight:600;line-height:1.25}
+.cat-t .sbar{margin-top:10px}.cat-t em{font-style:normal;font-size:12px;color:var(--ink3)}
+.mlist{display:grid;gap:10px}
+.mrow2{display:flex;align-items:center;gap:14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
+.mrow2>div{flex:1;min-width:0}.mrow2 b{display:block;font-size:16px;font-weight:600}.mrow2 div span{font-size:13px;color:var(--ink3)}
+.mrow2 em{font-style:normal;color:var(--ink2)}.chev{font-size:22px;color:var(--ink3)}
+.mnum{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;font-weight:300;background:linear-gradient(160deg,rgba(77,163,255,.3),rgba(30,111,217,.12));border:1px solid var(--hair)}
+.back{margin:0 0 16px}
+.mhero{padding:24px;background:radial-gradient(80% 120% at 100% 0,rgba(77,163,255,.24),transparent 60%),var(--glass)}
+.mhero .big-t{margin:8px 0 4px;font-size:36px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.chips2 span{font-size:12.5px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--hair);color:var(--ink2)}
+.syls{display:grid;gap:8px}
+.syl{display:flex;gap:14px;align-items:flex-start;padding:14px 16px}
+.syl>div{flex:1;min-width:0}.syl b{display:block;font-size:15px;font-weight:600;margin:2px 0}.syl .pv{font-size:13px;color:var(--ink3);line-height:1.45}
+.sc{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:14px;font-weight:700;color:var(--ink2)}
+.syl.ok .sc{border-color:var(--green);color:var(--green)}.syl.no .sc{border-color:var(--red);color:var(--red)}
+.ctabar{position:fixed;z-index:25;left:0;right:0;margin:0 auto;animation:none!important;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;gap:10px;width:min(560px,calc(100% - 28px))}
+.ctabar.solo{bottom:calc(18px + env(safe-area-inset-bottom))}
+.ctabar .b-pri{flex:1;min-height:52px;box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+.ctabar .b-ghost{min-height:52px;background:var(--glass-hi);-webkit-backdrop-filter:var(--gblur);backdrop-filter:var(--gblur)}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);padding:0 6px}
+.statrow>div{padding:16px 12px}.statrow>div+div{border-left:1px solid var(--line2)}
+.statrow b{display:block;font-size:28px;font-weight:300;letter-spacing:-.02em;margin-top:4px}
+.srow-b{width:100%;background:none;border:0;border-top:1px solid var(--line2);color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+.drill{max-width:720px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.dtop{display:flex;align-items:center;gap:12px}
+.xclose{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid var(--hair);color:var(--ink);font-size:16px}
+.dprog{flex:1;display:flex;gap:6px}.dprog i{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.1)}
+.dprog i.on{background:var(--blue)}.dprog i.cur{background:linear-gradient(90deg,var(--blue),rgba(77,163,255,.3))}
+.psg{border:1px solid var(--hair);border-radius:14px;padding:4px 14px;margin-bottom:12px}
+.psg summary{cursor:pointer;padding:10px 0;font-weight:600;font-size:14px;color:var(--blue)}
+.dch{width:100%;text-align:left;font:inherit;color:var(--ink)}
+.dch.good{border-color:var(--green)!important;background:var(--green-soft)!important}
+.dch.good .letter{background:var(--green);border-color:var(--green);color:#071228}
+.dch.bad{border-color:var(--red)!important;background:var(--red-soft)!important}
+.dch.bad .letter{background:var(--red);border-color:var(--red);color:#071228}
+.dch.dim{opacity:.55}
+.dch:disabled{cursor:default}
+.tick{margin-left:auto;font-weight:800;padding-left:8px}
+.dch.good .tick{color:var(--green)}.dch.bad .tick{color:var(--red)}
+.box.bad{background:var(--red-soft);border:1px solid rgba(255,107,129,.3)}.box.bad h4{color:var(--red)}
+.dsum{text-align:center;padding:36px 24px;margin-top:10vh}
+.dsum .chips2{justify-content:center}
+.dsum .big-t{margin:8px 0 6px}
+html[data-theme=light] .tabbar{box-shadow:0 18px 40px -14px rgba(11,21,48,.3)}
+html[data-theme=light] :is(.chips2 span,.xclose){background:rgba(11,21,48,.05);border-color:var(--line)}
+html[data-theme=light] .dprog i{background:rgba(11,21,48,.1)}
+html[data-theme=light] :is(.dch.good .letter,.dch.bad .letter,.goal.ok .gc){color:#fff}
+html[data-theme=light] .ctabar .b-ghost{background:rgba(255,255,255,.9)!important}
+@media(max-width:820px){.t-goals{grid-column:span 2}.cat{grid-template-columns:1fr 1fr;gap:8px}.cat-t{padding:14px}.statrow{grid-template-columns:repeat(2,1fr)}.statrow>div:nth-child(3){border-left:0}.statrow>div:nth-child(n+3){border-top:1px solid var(--line2)}.mhero .big-t{font-size:30px}}
 @media(max-width:820px){
  .dash2{padding:calc(20px + env(safe-area-inset-top)) 14px 56px}
  .g-h{font-size:36px;margin-bottom:18px}
@@ -585,6 +665,13 @@ html[data-theme=light] .hero{background:radial-gradient(70% 90% at 100% 0,rgba(7
  .mobnext{display:block;width:100%;margin-top:14px;border:0;background:var(--blue);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px}
  .mobback{display:block;width:100%;margin:0 0 12px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:13.5px;color:var(--ink2)}
 }
+
+/* steady screen: no scrollbars, no sideways drift, no bounce */
+html,body{overflow-x:hidden;overscroll-behavior:none;touch-action:manipulation;scrollbar-width:none;-ms-overflow-style:none;max-width:100%}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+*{scrollbar-width:none}
+#app{overflow-x:clip;max-width:100vw}
+.pills,.pane{overscroll-behavior:contain}
 </style>
 </head>
 <body>
@@ -954,11 +1041,11 @@ function mistakeList(){
 /* ───────── Progress: XP, streak, mastery, badges ───────── */
 const dayKey=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const xpOf=a=>50+a.correct*10+(a.mode==="timed"?20:0);
-const totalXP=l=>l.reduce((n,a)=>n+xpOf(a),0);
+const totalXP=l=>l.reduce((n,a)=>n+xpOf(a),0)+loadDr().reduce((n,d)=>n+(d.ok?10:5),0);
 const LEVELS=["Rookie","Reader","Analyst","Advocate","Counselor","Barrister","Justice"];
 const levelInfo=xp=>{const lv=Math.floor(xp/250),into=xp%250;return {n:lv+1,name:LEVELS[Math.min(lv,LEVELS.length-1)],into,need:250}};
 function streakInfo(l){
-  const days=new Set(l.map(a=>dayKey(a.ts)));
+  l=l.concat(loadDr());const days=new Set(l.map(a=>dayKey(a.ts)));
   let cur=0,d=new Date();if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
   while(days.has(dayKey(d))){cur++;d.setDate(d.getDate()-1)}
   const sorted=[...new Set(l.map(a=>new Date(new Date(a.ts).toDateString()).getTime()))].sort((a,b)=>a-b);
@@ -967,6 +1054,7 @@ function streakInfo(l){
 }
 function masteryStats(l){
   const st={};l.forEach(a=>{if(!SETS[a.set-1])return;compose(a.set,a.rcSet||a.set).Q.forEach(q=>{(st[q.type]=st[q.type]||{n:0,c:0});st[q.type].n++;if(a.ans[q.id]===q.pos)st[q.type].c++})});
+  loadDr().forEach(d=>{(st[d.type]=st[d.type]||{n:0,c:0});st[d.type].n++;if(d.ok)st[d.type].c++});
   return st;
 }
 const mastLabel=(v)=>v.n<3?"New":v.c/v.n<.5?"Learning":v.c/v.n<.75?"Rising":v.c/v.n<.9?"Sharp":"Mastered";
@@ -997,55 +1085,141 @@ function sparkline(l){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#4F46E5"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs><path d="${path}" fill="none" stroke="#4DA3FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${xy.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i===xy.length-1?5:3.5}" fill="${i===xy.length-1?"#4DA3FF":"#0E1529"}" stroke="#4DA3FF" stroke-width="2"/>`).join("")}</svg><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink3)"><span>${pts[0].scaled}</span><span>Latest <b style="color:var(--ink)">${pts[pts.length-1].scaled}</b></span></div>`;
 }
 let userPicked=false;
+/* ───────── Navigation, drills, screens ───────── */
+let TAB="home",MOCK=1,DR=null;
+const DKEY="bear-lsat-drills-v1";let dmem=[];
+function loadDr(){try{const v=JSON.parse(localStorage.getItem(DKEY)||"[]");if(Array.isArray(v)&&(v.length||!dmem.length))return v}catch(_){}return dmem}
+function saveDr(d){const l=loadDr();l.unshift(d);dmem=l;try{localStorage.setItem(DKEY,JSON.stringify(l.slice(0,500)))}catch(_){}}
+const TYPE_IC={"Flaw in the Reasoning":"🔍","Strengthen":"📈","Weaken":"📉","Necessary Assumption":"🧩","Must Be True / Inference":"🔗","Parallel Reasoning":"🪞","RC · Main Point":"🎯","RC · Author’s Attitude":"🎭","RC · Inference / Detail":"🔎","RC · Application":"🛠️"};
+const TYPES=[...new Set(SETS[0].Q.map(q=>q.type))];
+const ic=t=>TYPE_IC[t]||"📘";
+const todayDr=()=>loadDr().filter(d=>dayKey(d.ts)===dayKey(Date.now())).length;
+function goals(att){
+  const sk=streakInfo(att),mockToday=att.some(a=>dayKey(a.ts)===dayKey(Date.now())),dt=todayDr();
+  return [{t:"Finish a mock",d:mockToday?"Done · +50 XP or more":"About 22 minutes",ok:mockToday,act:`data-act="start" data-mode="timed"`},
+          {t:"Drill 5 questions",d:dt>=5?"Done · nice focus":`${Math.min(dt,5)} of 5 today`,ok:dt>=5,act:`data-act="tab" data-t="practice"`},
+          {t:"Keep your streak",d:sk.today?`${sk.cur} day${sk.cur===1?"":"s"} and counting`:"Any practice today counts",ok:sk.today,act:`data-act="tab" data-t="practice"`}];
+}
+const TABS=[["home","Home",'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'],["practice","Practice",'<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'],["progress","Progress",'<path d="M3 20h18M5 16l4.5-5 3.5 3.5L20 7"/>']];
+function tabbar(){
+  const cur=TAB==="mock"?"practice":TAB;
+  return `<nav class="tabbar" aria-label="Sections">${TABS.map(([k,l,p])=>`<button class="${cur===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${cur===k?"page":"false"}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg><span>${l}</span></button>`).join("")}</nav>`;
+}
+const head=(t,m)=>`<div class="th"><span>${t}</span><em>${m||""}</em></div>`;
 function startScreen(){
   S=null;clearInterval(window.__tick);
+  if(TAB==="practice")renderPractice();else if(TAB==="progress")renderProgress();else if(TAB==="mock")renderMock();else{TAB="home";renderHome()}
+}
+function renderHome(){
   const att=loadAtt(),mist=mistakeList(),xp=totalXP(att),lv=levelInfo(xp),sk=streakInfo(att);
   const best=att.reduce((m,a)=>Math.max(m,a.scaled),0),latest=att[0]?att[0].scaled:null,prev=att[1]?att[1].scaled:null;
   if(!userPicked){const g=suggest();pickedLR=g.lr;pickedRC=g.rc}
-  const ms=masteryStats(att),types=Object.entries(ms).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n),done=badgeIds(att);
   const hr=new Date().getHours(),greet=hr<5?"Still up?":hr<12?"Good morning.":hr<18?"Good afternoon.":"Good evening.";
-  const R=30,C=2*Math.PI*R,goal=sk.today?1:0;
-  const days=new Set(att.map(a=>dayKey(a.ts))),segs=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);segs.push({on:days.has(dayKey(d)),today:i===0})}
-  const pct=v=>Math.round(v.c/v.n*100);
-  const rows=att.slice(0,12).map(a=>`<tr><td>${dstr(a.ts)}</td><td>${mockLabel(a.set,a.rcSet)}</td><td>${a.mode==="timed"?"Timed":"Untimed"}</td><td><b>${a.scaled}</b> <span style="color:var(--ink3)">· ${a.correct}/10</span></td><td style="text-align:right"><button class="btn" style="padding:6px 12px;font-size:12.5px" data-act="viewatt" data-i="${a.id}">Review</button></td></tr>`).join("");
-  const head=(t,m)=>`<div class="th"><span>${t}</span><em>${m||""}</em></div>`;
-  $("#app").innerHTML=`<div class="dash2">
-  <div class="mono dim">BEAR COLLEGE · LSAT LAB</div><button class="themebtn" data-act="theme" aria-label="Switch to ${document.documentElement.dataset.theme==="light"?"dark":"light"} mode">${document.documentElement.dataset.theme==="light"?"☾ Dark":"☀︎ Light"}</button>
+  const G=goals(att),gd=G.filter(g=>g.ok).length,R=30,C=2*Math.PI*R;
+  const days=new Set(att.map(a=>dayKey(a.ts)).concat(loadDr().map(d=>dayKey(d.ts)))),segs=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);segs.push({on:days.has(dayKey(d)),today:i===0})}
+  $("#app").innerHTML=`<div class="dash2 has-tabs">
+  <div class="mono dim">BEAR COLLEGE · LSAT LAB</div><button class="themebtn" data-act="theme" aria-label="Switch theme">${document.documentElement.dataset.theme==="light"?"☾ Dark":"☀︎ Light"}</button>
   <h1 class="g-h">${greet}</h1>
-  <div class="bento">
+  <div class="bento home">
    <section class="tile t-hero">${head("Up next","22 MIN · 10 Q")}
     <div class="big-t">${mockLabel(pickedLR,pickedRC)}</div>
     <div class="sub">${esc(SETS[pickedLR-1].topic.split(", ").slice(1).join(", "))} · ${esc(SETS[pickedRC-1].topic.split(", ")[0])}</div>
     <div class="acts"><button class="b-pri" data-act="start" data-mode="timed">Start timed</button><button class="b-ghost" data-act="start" data-mode="untimed">Practice untimed</button></div></section>
-   <section class="tile t-today">${head("Today","GOAL")}
-    <div class="ringw"><svg width="76" height="76" viewBox="0 0 76 76"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8D5F2"/><stop offset="1" stop-color="#4DA3FF"/></linearGradient></defs><circle cx="38" cy="38" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-goal)).toFixed(1)}" transform="rotate(-90 38 38)"/></svg><div><div class="num">${goal}<small>/1</small></div><div class="sub">${goal?"Done for today":"One mock to go"}</div></div></div></section>
+   <section class="tile t-today">${head("Today",gd+" OF 3")}
+    <div class="ringw"><svg width="76" height="76" viewBox="0 0 76 76"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A8D5F2"/><stop offset="1" stop-color="#4DA3FF"/></linearGradient></defs><circle cx="38" cy="38" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="38" cy="38" r="${R}" fill="none" stroke="url(#rg)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-gd/3)).toFixed(1)}" transform="rotate(-90 38 38)"/></svg><div><div class="num">${gd}<small>/3</small></div><div class="sub">${gd===3?"All goals done":"goals done"}</div></div></div></section>
    <section class="tile t-miss">${head("Mistakes","TO REVIEW")}
     <div class="num">${mist.length}</div><div class="sub">${mist.length?"Each one has a full explanation.":"Nothing to review yet."}</div>
     ${mist.length?`<button class="b-ghost sm" data-act="mistakes">Review ↗</button>`:""}</section>
    <section class="tile t-score">${head("Score",att.length?"LAST "+Math.min(att.length,10):"")}
     <div class="row-b"><div><div class="num xl">${latest||"–"}<small> /180</small></div><div class="sub ${latest&&prev?(latest>=prev?"up":"down"):""}">${latest&&prev?(latest>=prev?"+":"")+(latest-prev)+" vs last mock":att.length?"First score":"Take a mock to start"}</div></div><div class="side"><span class="mono dim">BEST</span><b>${best||"–"}</b></div></div>
     ${att.length>1?sparkline(att):""}</section>
+   <section class="tile t-level">${head("Level "+lv.n,"XP")}
+    <div class="num">${lv.name}</div><div class="lv"><span class="mono">${xp} XP</span><span class="mono dim">${lv.need-lv.into} TO LV ${lv.n+1}</span></div><div class="sbar w"><i style="width:${lv.into/lv.need*100}%"></i></div></section>
    <section class="tile t-streak">${head("Streak","14 DAYS")}
     <div class="num xl">${sk.cur}<small> day${sk.cur===1?"":"s"}</small></div><div class="sub">Best ${sk.best} · ${sk.today?"practiced today":"practice today to keep it"}</div>
     <div class="segs">${segs.map(x=>`<i class="${x.on?"on":""} ${x.today?"td":""}"></i>`).join("")}</div><div class="axis mono"><span>-13</span><span>-7</span><span>TODAY</span></div></section>
-   <section class="tile t-skills">${head("Skills",types.length?"WEAKEST FIRST":"")}
-    ${types.length?(()=>{const r=([k,v])=>`<div class="srow"><div><b>${esc(k)}</b><span>${mastLabel(v)} · ${v.n} answered</span></div><div class="sbar"><i style="width:${pct(v)}%"></i></div><em class="mono">${pct(v)}%</em></div>`;return types.slice(0,5).map(r).join("")+(types.length>5?`<details class="more"><summary class="mono">SHOW ALL ${types.length}</summary>${types.slice(5).map(r).join("")}</details>`:"")})():`<div class="sub">Your skill map appears after your first mock.</div>`}</section>
-   <section class="tile t-level">${head("Level "+lv.n,"XP")}
-    <div class="num">${lv.name}</div><div class="lv"><span class="mono">${xp} XP</span><span class="mono dim">${lv.need-lv.into} TO LV ${lv.n+1}</span></div><div class="sbar w"><i style="width:${lv.into/lv.need*100}%"></i></div></section>
-   <section class="tile t-badges">${head("Badges",done.length+" OF "+BADGES.length)}
-    <div class="bgrid">${BADGES.map(b=>`<div class="bd ${done.includes(b.id)?"":"lock"}"><span class="ic">${b.ic}</span><b>${b.name}</b><span>${b.d}</span></div>`).join("")}</div></section>
-  </div>
-  <details class="tile fold" ${userPicked?"open":""}><summary>Choose your own mocks</summary>
-   <div class="mono dim" style="margin:4px 0 8px">LOGICAL REASONING</div>
-   <div class="pick">${SETS.map(s=>`<button class="${pickedLR===s.id?"on":""}" data-act="pickset" data-sec="LR" data-i="${s.id}">Mock ${s.id}<span>${esc(s.topic.split(", ").slice(1).join(", "))}</span></button>`).join("")}</div>
-   <div class="mono dim" style="margin:16px 0 8px">READING COMPREHENSION</div>
-   <div class="pick">${SETS.map(s=>`<button class="${pickedRC===s.id?"on":""}" data-act="pickset" data-sec="RC" data-i="${s.id}">Mock ${s.id}<span>${esc(s.topic.split(", ")[0])}</span></button>`).join("")}</div>
-   <p class="note">Then press Start above. Timed mode runs Logical Reasoning for 12 minutes, then Reading Comprehension for 10.</p></details>
+   <section class="tile t-goals">${head("Daily goals","+XP")}
+    ${G.map(g=>`<div class="goal ${g.ok?"ok":""}"><span class="gc">${g.ok?"✓":""}</span><div><b>${g.t}</b><span>${g.d}</span></div>${g.ok?"":`<button class="b-ghost sm" ${g.act}>Start</button>`}</div>`).join("")}</section>
+  </div>${tabbar()}</div>`;
+}
+function typeStats(){const ms=masteryStats(loadAtt());return t=>ms[t]||{n:0,c:0}}
+function renderPractice(){
+  const st=typeStats(),att=loadAtt();
+  const bestFor=id=>att.filter(a=>a.set===id&&(a.rcSet||a.set)===id).reduce((m,a)=>Math.max(m,a.scaled),0);
+  $("#app").innerHTML=`<div class="dash2 has-tabs">
+  <div class="mono dim">PRACTICE</div><h1 class="g-h">Pick what to sharpen.</h1>
+  <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="psearch" placeholder="Search skills or mocks" autocomplete="off"></label>
+  <div class="sec-h"><span>Skill drills</span><em class="mono dim">INSTANT FEEDBACK</em></div>
+  <div class="cat">${TYPES.map(t=>{const v=st(t),p=v.n?Math.round(v.c/v.n*100):null;return `<button class="tile cat-t ${p==null?"new":""}" data-act="drill" data-type="${esc(t)}" data-key="${esc(t.toLowerCase())}"><span class="cic">${ic(t)}</span><b>${esc(t.replace("RC · ",""))}</b><span class="mono dim">${t.startsWith("RC")?"READING":"LOGICAL"} · 3 Q</span><div class="sbar"><i style="width:${p||0}%"></i></div><em>${p==null?"New":p+"% · "+mastLabel(v)}</em></button>`}).join("")}</div>
+  <div class="sec-h"><span>Full mocks</span><em class="mono dim">10 QUESTIONS · 22 MIN</em></div>
+  <div class="mlist">${SETS.map(s=>{const b=bestFor(s.id);return `<button class="tile mrow2" data-act="mock" data-i="${s.id}" data-key="mock ${s.id} ${esc(s.topic.toLowerCase())}"><span class="mnum">${s.id}</span><div><b>Mock ${s.id}</b><span>${esc(s.topic)}</span></div><em class="mono">${b?"BEST "+b:"NEW"}</em><span class="chev">›</span></button>`}).join("")}</div>
   <details class="tile fold"><summary>Tools and tips</summary><p class="note" style="margin:0 0 8px">Select text to highlight it. Tap ✕ to cross out an answer. Flag a question to come back to it. Tap the timer to hide it. Aa changes text size.</p></details>
+  ${tabbar()}</div>`;
+}
+function lastResult(setId,q){
+  const a=loadAtt().find(x=>q.id<6?x.set===setId:(x.rcSet||x.set)===setId);
+  if(!a)return null;return a.ans[q.id]===q.pos?"ok":"no";
+}
+function renderMock(){
+  const s=SETS[MOCK-1],att=loadAtt(),mine=att.filter(a=>a.set===MOCK&&(a.rcSet||a.set)===MOCK),best=mine.reduce((m,a)=>Math.max(m,a.scaled),0);
+  const rows=s.Q.map(q=>{const r=lastResult(MOCK,q),pv=(q.sec==="LR"?q.stem[0]:q.ask);return `<div class="tile syl ${r||""}"><span class="sc">${r==="ok"?"✓":r==="no"?"✕":q.id+1}</span><div><span class="mono dim">${q.sec==="LR"?"LOGICAL":"READING"} · Q${q.id+1}</span><b>${esc(q.type.replace("RC · ",""))}</b><span class="pv">${esc(pv.length>90?pv.slice(0,88)+"…":pv)}</span></div></div>`}).join("");
+  $("#app").innerHTML=`<div class="dash2 has-tabs has-cta">
+  <button class="b-ghost sm back" data-act="tab" data-t="practice">← Practice</button>
+  <section class="tile mhero"><div class="mono dim">MOCK ${MOCK}</div><div class="big-t">${esc(s.topic.split(", ")[0])}</div><div class="sub">${esc(s.topic.split(", ").slice(1).join(" · "))}</div>
+   <div class="chips2"><span>6 Logical</span><span>4 Reading</span><span>22 min</span><span>${best?"Best "+best:"Not taken yet"}</span></div></section>
+  <div class="sec-h"><span>Syllabus</span><em class="mono dim">${mine.length?"FROM YOUR LAST TRY":"10 QUESTIONS"}</em></div>
+  <div class="syls">${rows}</div>
+  <div class="ctabar"><button class="b-ghost" data-act="mstart" data-mode="untimed">Untimed</button><button class="b-pri" data-act="mstart" data-mode="timed">Start timed mock</button></div>
+  ${tabbar()}</div>`;
+}
+function renderProgress(){
+  const att=loadAtt(),xp=totalXP(att),lv=levelInfo(xp),sk=streakInfo(att),done=badgeIds(att),dr=loadDr();
+  const ms=masteryStats(att),types=Object.entries(ms).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n),pct=v=>Math.round(v.c/v.n*100);
+  const best=att.reduce((m,a)=>Math.max(m,a.scaled),0);
+  const rows=att.slice(0,20).map(a=>`<tr><td>${dstr(a.ts)}</td><td>${mockLabel(a.set,a.rcSet)}</td><td>${a.mode==="timed"?"Timed":"Untimed"}</td><td><b>${a.scaled}</b> <span style="color:var(--ink3)">· ${a.correct}/10</span></td><td style="text-align:right"><button class="btn" style="padding:6px 12px;font-size:12.5px" data-act="viewatt" data-i="${a.id}">Review</button></td></tr>`).join("");
+  $("#app").innerHTML=`<div class="dash2 has-tabs">
+  <div class="mono dim">PROGRESS</div><h1 class="g-h">Level ${lv.n} · ${lv.name}</h1>
+  <div class="statrow tile"><div><span class="mono dim">BEST</span><b>${best||"–"}</b></div><div><span class="mono dim">MOCKS</span><b>${att.length}</b></div><div><span class="mono dim">DRILLS</span><b>${dr.length}</b></div><div><span class="mono dim">XP</span><b>${xp}</b></div></div>
+  ${att.length>1?`<section class="tile" style="margin-top:12px">${head("Score trend","LAST "+Math.min(att.length,10))}${sparkline(att)}</section>`:""}
+  <section class="tile" style="margin-top:12px">${head("Skills","WEAKEST FIRST")}
+   ${types.length?types.map(([k,v])=>`<button class="srow srow-b" data-act="drill" data-type="${esc(k)}"><div><b>${ic(k)} ${esc(k)}</b><span>${mastLabel(v)} · ${v.n} answered · tap to drill</span></div><div class="sbar"><i style="width:${pct(v)}%"></i></div><em class="mono">${pct(v)}%</em></button>`).join(""):`<div class="sub">Your skill map appears after your first mock or drill.</div>`}</section>
+  <section class="tile" style="margin-top:12px">${head("Badges",done.length+" OF "+BADGES.length)}
+   <div class="bgrid">${BADGES.map(b=>`<div class="bd ${done.includes(b.id)?"":"lock"}"><span class="ic">${b.ic}</span><b>${b.name}</b><span>${b.d}</span></div>`).join("")}</div></section>
   ${att.length?`<details class="tile fold"><summary>History <em class="mono dim">${att.length}</em></summary><table>${rows}</table>
    <div style="display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap"><button class="btn" data-act="clear">Clear saved attempts</button></div>
    <p class="note">Saved in this browser only. Clearing site data removes them.</p></details>`:""}
+  ${tabbar()}</div>`;
+}
+function startDrill(type){
+  const items=[];SETS.forEach(s=>s.Q.forEach(q=>{if(q.type===type)items.push({s,q})}));
+  DR={type,items,i:0,pick:null,right:0,done:false,xp:0};S=null;renderDrill();window.scrollTo(0,0);
+}
+function renderDrill(){
+  const d=DR;
+  if(d.done){
+    $("#app").innerHTML=`<div class="dash2"><section class="tile dsum"><span class="cic big">${ic(d.type)}</span><div class="mono dim">${esc(d.type.toUpperCase())}</div><div class="big-t">${d.right} of ${d.items.length} right</div>
+     <div class="sub">${d.right===d.items.length?"Clean sweep. This skill is getting sharp.":d.right?"Good progress. The explanations show where the trap was.":"Tough set. Read the explanations once more, then try again."}</div>
+     <div class="chips2"><span>+${d.xp} XP</span><span>${todayDr()} drilled today</span></div>
+     <div class="acts" style="justify-content:center"><button class="b-pri" data-act="dagain">Drill again</button><button class="b-ghost" data-act="dquit">Back to practice</button></div></section></div>`;
+    if(d.right===d.items.length)confetti();return;
+  }
+  const {s,q}=d.items[d.i],p=d.pick,shown=p!=null;
+  const ch=q.choices.map((c,k)=>{const st=shown?(k===q.pos?"good":k===p?"bad":"dim"):"";return `<button class="choice dch ${st}" data-act="dpick" data-i="${k}" ${shown?"disabled":""}><span class="letter">${L[k]}</span><span class="ctext">${esc(c)}</span>${shown&&k===q.pos?'<span class="tick">✓</span>':shown&&k===p?'<span class="tick">✕</span>':""}</button>`}).join("");
+  $("#app").innerHTML=`<div class="dash2 drill">
+  <div class="dtop"><button class="xclose" data-act="dquit" aria-label="Close drill">✕</button><div class="dprog">${d.items.map((x,k)=>`<i class="${k<d.i?"on":k===d.i?"cur":""}"></i>`).join("")}</div><span class="mono dim">${d.i+1}/${d.items.length}</span></div>
+  <div class="mono dim" style="margin:16px 0 8px">${ic(q.type)} ${esc(q.type.toUpperCase())} · MOCK ${s.id}</div>
+  <section class="tile">
+   ${q.sec==="LR"?`<div class="stim">${q.stem.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`:`<details class="psg" ${d.i===0&&!shown?"open":""}><summary>Passage · Mock ${s.id}</summary><div class="stim passage">${s.passage.map((x,k)=>`<p><span class="pn">[${k+1}]</span>${esc(x)}</p>`).join("")}</div></details>`}
+   <div class="ask">${esc(q.ask)}</div><div class="choices">${ch}</div>
+   ${shown?`<div class="box ${p===q.pos?"why":"bad"}"><h4>${p===q.pos?"Correct":"Not quite · "+esc(q.notes[p].tag)}</h4>${p===q.pos?"":esc(q.notes[p].n)+"<br><br>"}<b>Why ${L[q.pos]} is right:</b> ${esc(q.why)}</div>`:""}
+  </section>
+  ${shown?`<div class="ctabar solo"><button class="b-pri" data-act="dnext">${d.i+1<d.items.length?"Next question":"See results"}</button></div>`:""}
   </div>`;
+}
+function drillPick(k){
+  const d=DR;if(d.pick!=null)return;const {s,q}=d.items[d.i];d.pick=k;const ok=k===q.pos;if(ok)d.right++;d.xp+=ok?10:5;
+  saveDr({ts:Date.now(),type:q.type,ok,set:s.id,id:q.id});renderDrill();
+  const b=document.querySelector(".box");if(b)b.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function topbar(){
   const timed=S.mode==="timed", sec=SEC[S.sec];
@@ -1258,12 +1432,21 @@ function renderMistakes(){
   </div>`;
 }
 /* ───────── Events ───────── */
+document.addEventListener("input",e=>{if(e.target.id==="psearch"){const v=e.target.value.trim().toLowerCase();document.querySelectorAll("[data-key]").forEach(n=>{n.style.display=n.dataset.key.includes(v)?"":"none"})}});
 document.addEventListener("click",e=>{
   const hb=e.target.closest("#hltb button");
   if(hb){applyHL(hb.dataset.hl);return}
   const el=e.target.closest("[data-act]");
   if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;
+  if(a==="tab"){TAB=el.dataset.t;DR=null;startScreen();window.scrollTo(0,0);return}
+  if(a==="mock"){MOCK=i;TAB="mock";startScreen();window.scrollTo(0,0);return}
+  if(a==="mstart"){pickedLR=pickedRC=MOCK;userPicked=true;S=fresh(el.dataset.mode,MOCK,MOCK);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0);return}
+  if(a==="drill"){startDrill(el.dataset.type);return}
+  if(a==="dpick"&&DR){drillPick(i);return}
+  if(a==="dnext"&&DR){DR.i++;DR.pick=null;if(DR.i>=DR.items.length)DR.done=true;renderDrill();window.scrollTo(0,0);return}
+  if(a==="dagain"&&DR){startDrill(DR.type);return}
+  if(a==="dquit"){DR=null;TAB="practice";startScreen();window.scrollTo(0,0);return}
   if(a==="theme"){setTheme(document.documentElement.dataset.theme==="light"?"dark":"light");startScreen();return}
   if(a==="pickset"){userPicked=true;if(el.dataset.sec==="RC")pickedRC=i;else pickedLR=i;startScreen();return}
   if(a==="viewatt"){const at=loadAtt().find(x=>x.id===i);if(at)viewAttempt(at);return}
@@ -1288,7 +1471,7 @@ document.addEventListener("click",e=>{
   else if(a==="rvprev"){S.rv--;rerender()}
   else if(a==="rvnext"){S.rv++;rerender()}
   else if(a==="retake"){const m=S.mode,st=S.set,sr=S.rcSet;S=fresh(m,st,sr);renderTest();if(m==="timed")startTimer();window.scrollTo(0,0)}
-  else if(a==="home"){clearInterval(S.tick);startScreen()}
+  else if(a==="home"){clearInterval(S.tick);TAB="home";startScreen();window.scrollTo(0,0)}
   else if(a==="copy"){
     const ta=$("#gen");let ok=false;
     try{navigator.clipboard.writeText(ta.value);ok=true}catch(_){}
