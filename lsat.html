@@ -11,7 +11,7 @@ html,body{margin:0;height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;cursor:pointer}
 #app{min-height:100%;display:flex;flex-direction:column}
-.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 18px 10px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
 .top .title{font-weight:700;font-size:14px;letter-spacing:.01em}
 .top .sec{font-size:12.5px;color:#CBD5E1}
 .top .sp{flex:1}
@@ -60,6 +60,10 @@ main{flex:1;display:flex;min-height:0}
 .pill{position:relative;width:38px;height:38px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;color:var(--ink2)}
 .pill.ans{background:var(--ink);border-color:var(--ink);color:#fff}
 .pill.cur{outline:3px solid #60A5FA;outline-offset:1px}
+.fin{margin-top:18px;padding:16px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.fin p{margin:0 0 10px;color:var(--ink2);font-size:14px}
+.finbtn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:14px 22px;font-weight:800;font-size:16px;width:100%}
+.nav .step.fin{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:800;width:auto;padding:0 10px;font-size:13px}
 .pill.lock{opacity:.35;cursor:not-allowed}
 .pill .fl{position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:50%;background:#F59E0B;color:#fff;font-size:10px;display:grid;place-items:center;border:2px solid #fff}
 .pill .dv{position:absolute}
@@ -147,7 +151,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .pane.left{border-right:0;border-bottom:0;max-height:none;background:var(--panel)}
  main[data-tab=passage] .pane:not(.left){display:none}
  main[data-tab=question] .pane.left{display:none}
- .rctabs{display:flex;position:sticky;top:54px;z-index:12;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;gap:8px}
+ .rctabs{display:flex;position:sticky;top:calc(54px + env(safe-area-inset-top));z-index:12;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;gap:8px}
  .rctabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:800;font-size:14px;color:var(--ink2)}
  .rctabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
  main{display:block}
@@ -164,11 +168,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
  .hint{display:none}
  .nav{flex-wrap:nowrap;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:flex-start}
  .nav .legend{display:none}
- .nav .step{flex:none;width:42px;height:42px;padding:0;font-size:20px;line-height:1;border-radius:10px}
+ .nav .step{flex:none;width:36px;height:42px;padding:0;font-size:20px;line-height:1;border-radius:10px}
  .nav .step .lbl{display:none}
- .pills{flex:1;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:9px 6px 3px;gap:6px;scrollbar-width:none}
+ .pills{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;justify-content:space-between;padding:9px 4px 3px;gap:4px;scrollbar-width:none}
  .pills::-webkit-scrollbar{display:none}
- .pill{flex:none;width:38px;height:38px;font-size:14px}
+ .pill{flex:1 1 0;min-width:19px;max-width:40px;width:auto;height:40px;font-size:14px;padding:0}
  .start{padding:22px 14px 50px}.start h1{font-size:27px}
  .res{padding:14px 12px 60px}
  .modal{padding:20px}
@@ -592,6 +596,12 @@ function questionHTML(q){
   return `<div class="qmeta"><span class="qnum">Question ${q.id+1}</span><span class="qtype">${esc(q.type)}</span>
    <button class="flag ${S.flag[q.id]?"on":""}" data-act="flag" aria-pressed="${S.flag[q.id]}">⚑ <span class="d-only">${S.flag[q.id]?"Flagged":"Flag for Review"}</span><span class="m-only">${S.flag[q.id]?"Flagged":"Flag"}</span></button></div>`;
 }
+function finHTML(q){
+  const timed=S.mode==="timed",r=timed?SEC[S.sec].idx:CS.Q.map(x=>x.id);
+  if(q.id!==r[r.length-1])return "";
+  const un=r.filter(i=>S.ans[i]===null).length;
+  return `<div class="fin"><p>${un?`${un} question${un>1?"s":""} still unanswered.`:"Every question in this section is answered."}</p><button class="finbtn" data-act="submit">${timed&&S.sec==="LR"?"Submit Section 1":"Submit Test"}</button></div>`;
+}
 function navHTML(){
   const timed=S.mode==="timed";
   const pills=CS.Q.map(q=>{
@@ -601,7 +611,7 @@ function navHTML(){
   }).join("");
   const range=timed?SEC[S.sec].idx:CS.Q.map(q=>q.id);
   const first=range[0],last=range[range.length-1];
-  return `<div class="nav"><button class="step" data-act="prev" ${S.cur<=first?"disabled":""}><span class="m-only">‹</span><span class="d-only lbl">← Previous</span></button><div class="pills">${pills}</div><button class="step" data-act="next" ${S.cur>=last?"disabled":""}><span class="m-only">›</span><span class="d-only lbl">Next →</span></button>
+  return `<div class="nav"><button class="step" data-act="prev" ${S.cur<=first?"disabled":""}><span class="m-only">‹</span><span class="d-only lbl">← Previous</span></button><div class="pills">${pills}</div>${S.cur>=last?`<button class="step fin" data-act="submit">Submit</button>`:`<button class="step" data-act="next"><span class="m-only">›</span><span class="d-only lbl">Next →</span></button>`}
    <div class="legend"><span><i style="background:#0F172A;border-color:#0F172A"></i>Answered</span><span><i></i>Unanswered</span><span><i style="outline:2px solid #60A5FA;border-color:#fff"></i>Current</span><span><i style="background:#F59E0B;border-color:#F59E0B"></i>Flagged</span></div></div>`;
 }
 function modalHTML(){
@@ -616,12 +626,12 @@ function renderTest(){
   let main;
   if(q.sec==="RC"){
     const tab=S.rcTab||"passage";
-    main=`<main data-tab="${tab}"><div class="rctabs"><button class="${tab==="passage"?"on":""}" data-act="rctab" data-v="passage">Passage</button><button class="${tab==="question"?"on":""}" data-act="rctab" data-v="question">Question ${q.id+1}</button></div><div class="split"><div class="pane left">${passageHTML()}<button class="mobnext m-only" data-act="rctab" data-v="question">Go to question ${q.id+1} →</button></div><div class="pane"><button class="mobback m-only" data-act="rctab" data-v="passage">← Re-read passage</button>${questionHTML(q)}<div class="ask" style="margin-top:6px">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
+    main=`<main data-tab="${tab}"><div class="rctabs"><button class="${tab==="passage"?"on":""}" data-act="rctab" data-v="passage">Passage</button><button class="${tab==="question"?"on":""}" data-act="rctab" data-v="question">Question ${q.id+1}</button></div><div class="split"><div class="pane left">${passageHTML()}<button class="mobnext m-only" data-act="rctab" data-v="question">Go to question ${q.id+1} →</button></div><div class="pane"><button class="mobback m-only" data-act="rctab" data-v="passage">← Re-read passage</button>${questionHTML(q)}<div class="ask" style="margin-top:6px">${esc(q.ask)}</div>${choicesHTML(q)}${finHTML(q)}</div></div></main>`;
   }else{
-    main=`<main><div class="single"><div class="card">${questionHTML(q)}${stimHTML(q)}<div class="ask">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
+    main=`<main><div class="single"><div class="card">${questionHTML(q)}${stimHTML(q)}<div class="ask">${esc(q.ask)}</div>${choicesHTML(q)}${finHTML(q)}</div></div></main>`;
   }
   $("#app").innerHTML=topbar()+main+navHTML()+modalHTML();
-  const cp=$(".pill.cur"),pl=$(".pills");if(cp&&pl)pl.scrollLeft=cp.offsetLeft-pl.clientWidth/2+cp.offsetWidth/2;
+  const cp=$(".pill.cur"),pl=$(".pills");if(cp&&pl&&pl.scrollWidth>pl.clientWidth)pl.scrollLeft=cp.offsetLeft-pl.clientWidth/2+cp.offsetWidth/2;
 }
 
 /* ───────── Flow ───────── */
