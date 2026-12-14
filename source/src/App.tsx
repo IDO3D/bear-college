@@ -73,7 +73,8 @@ const get = <T,>(k: string, d: T): T => (saved[k] as T) ?? d;
 
 export default function App() {
   const resume = (() => { try { const v = sessionStorage.getItem('bc-resume'); sessionStorage.removeItem('bc-resume'); return v as Tab | null; } catch { return null; } })();
-  const [splash, setSplash] = useState<'on' | 'out' | 'off'>(() => (resume ? 'off' : 'on'));
+  // Coming back from Stripe (?pro=…) skips the splash so the Pro screen isn't covered.
+  const [splash, setSplash] = useState<'on' | 'out' | 'off'>(() => (resume || new URLSearchParams(location.search).has('pro') ? 'off' : 'on'));
   const [onboarded, setOnboarded] = useState<boolean>(() => get('onboarded', false));
   const [tab, setTab] = useState<Tab>(() => resume ?? 'plan');
   const [refreshKey, setRefreshKey] = useState(0);

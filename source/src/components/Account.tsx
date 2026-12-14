@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { GOALS, LIFE_STAGES, US_STATES, type Profile } from '../data';
 import { friendlyAuthError, supabase, type Session } from '../supabase';
 
+const STATE_NAMES: Record<string, string> = {"AL": "Alabama", "AK": "Alaska", "AZ": "Arizona", "AR": "Arkansas", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DE": "Delaware", "DC": "Washington, DC", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "IA": "Iowa", "KS": "Kansas", "KY": "Kentucky", "LA": "Louisiana", "ME": "Maine", "MD": "Maryland", "MA": "Massachusetts", "MI": "Michigan", "MN": "Minnesota", "MS": "Mississippi", "MO": "Missouri", "MT": "Montana", "NE": "Nebraska", "NV": "Nevada", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NY": "New York", "NC": "North Carolina", "ND": "North Dakota", "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota", "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VT": "Vermont", "VA": "Virginia", "WA": "Washington", "WV": "West Virginia", "WI": "Wisconsin", "WY": "Wyoming"};
 const field = 'w-full rounded-2xl px-4 py-3 text-[16px] outline-none hairline';
 const fieldStyle = { background: 'rgb(var(--fg-rgb) / .04)', color: 'var(--ink)' };
 
@@ -114,10 +115,14 @@ export function Account({ session, profile, setProfile, userName, setUserName, s
         <div className="grid grid-cols-2 gap-3">
           <label className="block"><Label>Graduation</Label>
             <input value={profile.gradTerm ?? ''} onChange={(e) => up('gradTerm', e.target.value.slice(0, 20))} className={field} style={fieldStyle} placeholder="Fall 2027" /></label>
-          <label className="block"><Label hint="(in-state tuition)">Home state</Label>
-            <select value={profile.homeState ?? ''} onChange={(e) => up('homeState', e.target.value)} className={field} style={fieldStyle}>
-              <option value="">—</option>{US_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-            </select></label>
+          <label className="block"><Label>Home state</Label>
+            <span className="relative block">
+              <select value={profile.homeState ?? ''} onChange={(e) => up('homeState', e.target.value)} className={`${field} appearance-none pr-10 truncate`}
+                style={{ ...fieldStyle, WebkitAppearance: 'none', WebkitTextFillColor: profile.homeState ? 'var(--ink)' : 'var(--ink-3)' }} aria-label="Home state" data-testid="home-state">
+                <option value="">Choose a state</option>{US_STATES.map((st) => <option key={st} value={st}>{STATE_NAMES[st] ?? st}</option>)}
+              </select>
+              <svg className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--ink-3)' }} aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </span></label>
         </div>
       </section>
 
