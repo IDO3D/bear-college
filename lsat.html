@@ -71,7 +71,7 @@ main{flex:1;display:flex;min-height:0}
 .hl.y{background:#FDE047}
 .hl.p{background:#F9A8D4}
 #hltb{position:fixed;z-index:50;display:none;background:var(--ink);border-radius:10px;padding:6px;gap:6px;box-shadow:0 8px 24px rgba(15,23,42,.3)}
-#hltb button{border:0;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px;background:#1E293B;color:#fff}
+#hltb button{user-select:none;-webkit-user-select:none;border:0;border-radius:7px;padding:6px 10px;font-weight:700;font-size:12px;background:#1E293B;color:#fff}
 #hltb .y{background:#FDE047;color:#422006}
 #hltb .p{background:#F9A8D4;color:#500724}
 .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:60;padding:20px}
@@ -127,7 +127,54 @@ h2{font-size:20px;margin:28px 0 12px}
 .tag.m{background:var(--amber-soft);color:var(--amber)}
 textarea.gen{width:100%;min-height:200px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:#F8FAFC}
 .note{font-size:12.5px;color:var(--ink3);line-height:1.6;margin-top:10px}
-@media(max-width:820px){.split{display:block;height:auto}.pane{padding:18px 16px 120px}.pane.left{border-right:0;border-bottom:1px solid var(--line);max-height:46vh}.grid2,.modes,.hero{grid-template-columns:1fr}.score{font-size:54px}.top{gap:8px;padding:8px 12px}.pill{width:34px;height:34px}}
+.m-only{display:none}
+.rctabs{display:none}
+html{-webkit-text-size-adjust:100%}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.timer{cursor:pointer}
+@media(max-width:820px){
+ .m-only{display:inline}.d-only{display:none}
+ .top{flex-wrap:nowrap;gap:8px;padding:8px 10px;min-height:54px}
+ .top .title{display:none}
+ .top .sec{font-size:12.5px;font-weight:600;color:#E2E8F0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+ .top .sp{flex:1}
+ .hide-m{display:none!important}
+ .timer{font-size:16px;min-width:58px;padding:6px 8px}
+ .tbtn{padding:8px 11px}
+ .submit{padding:9px 13px;font-size:13px;white-space:nowrap}
+ .split{display:block;height:auto}
+ .pane{padding:14px 14px 96px}
+ .pane.left{border-right:0;border-bottom:0;max-height:none;background:var(--panel)}
+ main[data-tab=passage] .pane:not(.left){display:none}
+ main[data-tab=question] .pane.left{display:none}
+ .rctabs{display:flex;position:sticky;top:54px;z-index:12;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px;gap:8px}
+ .rctabs button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:800;font-size:14px;color:var(--ink2)}
+ .rctabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+ main{display:block}
+ .single{padding:12px 12px 96px}
+ .card{padding:16px 15px;border-radius:12px}
+ .grid2,.modes,.hero{grid-template-columns:1fr}
+ .score{font-size:54px}
+ .choice{padding:12px 10px;gap:10px}
+ .xb{width:34px;height:34px;border-radius:8px}
+ .letter{width:30px;height:30px}
+ .ask{font-size:var(--fs)}
+ .qmeta{gap:8px}
+ .flag{padding:6px 10px}
+ .hint{display:none}
+ .nav{flex-wrap:nowrap;gap:6px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));justify-content:flex-start}
+ .nav .legend{display:none}
+ .nav .step{flex:none;width:42px;height:42px;padding:0;font-size:20px;line-height:1;border-radius:10px}
+ .nav .step .lbl{display:none}
+ .pills{flex:1;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:9px 6px 3px;gap:6px;scrollbar-width:none}
+ .pills::-webkit-scrollbar{display:none}
+ .pill{flex:none;width:38px;height:38px;font-size:14px}
+ .start{padding:22px 14px 50px}.start h1{font-size:27px}
+ .res{padding:14px 12px 60px}
+ .modal{padding:20px}
+ .mobnext{display:block;width:100%;margin-top:14px;border:0;background:var(--blue);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px}
+ .mobback{display:block;width:100%;margin:0 0 12px;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px;font-weight:700;font-size:13.5px;color:var(--ink2)}
+}
 </style>
 </head>
 <body>
@@ -462,7 +509,9 @@ const RAW3 = [
 ];
 const TOPIC3="Language and thought, rail and car ownership, hospital surgeons";
 const SETS=[{id:1,topic:TOPIC1,passage:PASSAGE1,Q:build(RAW1)},{id:2,topic:TOPIC2,passage:PASSAGE2,Q:build(RAW2)},{id:3,topic:TOPIC3,passage:PASSAGE3,Q:build(RAW3)}];
-let CS=SETS[0],pickedSet=1;
+let CS=SETS[0],pickedLR=1,pickedRC=1;
+function compose(lr,rc){const A=SETS[lr-1],B=SETS[(rc||lr)-1];return {id:lr,topic:A.topic,passage:B.passage,Q:A.Q.slice(0,6).concat(B.Q.slice(6))}}
+const mockLabel=(lr,rc)=>(!rc||lr===rc)?"Mock "+lr:"LR Mock "+lr+" + RC Mock "+rc;
 const SEC={LR:{name:"Logical Reasoning",n:"Section 1",idx:[0,1,2,3,4,5],mins:12},RC:{name:"Reading Comprehension",n:"Section 2",idx:[6,7,8,9],mins:10}};
 const SCALE=[120,123,127,132,137,143,149,155,162,170,180];
 
@@ -470,14 +519,14 @@ const SCALE=[120,123,127,132,137,143,149,155,162,170,180];
 let S=null;
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const $=(s,r=document)=>r.querySelector(s);
-function fresh(mode,setId){
-  CS=SETS[setId-1];
-  return {screen:"test",mode,set:setId,cur:0,sec:"LR",done:{LR:false,RC:false},
+function fresh(mode,lr,rc){
+  CS=compose(lr,rc);
+  return {screen:"test",mode,set:lr,rcSet:rc,cur:0,sec:"LR",done:{LR:false,RC:false},
     ans:Array(10).fill(null),flag:Array(10).fill(false),elim:Array.from({length:10},()=>Array(5).fill(false)),
     hl:{},hide:false,size:"M",left:{LR:SEC.LR.mins*60,RC:SEC.RC.mins*60},modal:null,rv:0,tick:null};
 }
 function fmt(t){t=Math.max(0,t);return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
-function sizeVar(){return {S:"15px",M:"17px",L:"20px"}[S.size]}
+function sizeVar(){return (innerWidth<=820?{S:"14px",M:"16px",L:"19px"}:{S:"15px",M:"17px",L:"20px"})[S.size]}
 
 /* ───────── Screens ───────── */
 const KEY="bear-lsat-attempts-v1";let mem=[];
@@ -486,19 +535,22 @@ function saveAtt(a){const list=loadAtt();list.unshift(a);mem=list;try{localStora
 function dstr(ts){return new Date(ts).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
 function mistakeList(){
   const seen={},out=[];
-  loadAtt().forEach(a=>{const set=SETS[a.set-1];if(!set)return;set.Q.forEach(q=>{const k=a.set+"-"+q.id;if(seen[k])return;seen[k]=1;if(a.ans[q.id]!==q.pos)out.push({set:a.set,id:q.id,mine:a.ans[q.id],ts:a.ts})})});
+  loadAtt().forEach(a=>{if(!SETS[a.set-1])return;const rcs=a.rcSet||a.set;compose(a.set,rcs).Q.forEach(q=>{const owner=q.id<6?a.set:rcs;const k=owner+"-"+q.id;if(seen[k])return;seen[k]=1;if(a.ans[q.id]!==q.pos)out.push({set:owner,id:q.id,mine:a.ans[q.id],ts:a.ts})})});
   return out;
 }
 function startScreen(){
   S=null;clearInterval(window.__tick);
   const att=loadAtt(),mist=mistakeList();
-  const rows=att.slice(0,12).map(a=>`<tr><td>${dstr(a.ts)}</td><td>Set ${a.set}</td><td>${a.mode==="timed"?"Timed":"Untimed"}</td><td><b>${a.scaled}</b> <span style="color:var(--ink3)">· ${a.correct}/10</span></td><td style="text-align:right"><button class="btn" style="padding:6px 12px;font-size:12.5px" data-act="viewatt" data-i="${a.id}">Review</button></td></tr>`).join("");
+  const rows=att.slice(0,12).map(a=>`<tr><td>${dstr(a.ts)}</td><td>${mockLabel(a.set,a.rcSet)}</td><td>${a.mode==="timed"?"Timed":"Untimed"}</td><td><b>${a.scaled}</b> <span style="color:var(--ink3)">· ${a.correct}/10</span></td><td style="text-align:right"><button class="btn" style="padding:6px 12px;font-size:12.5px" data-act="viewatt" data-i="${a.id}">Review</button></td></tr>`).join("");
   $("#app").innerHTML=`<div class="start">
   <div class="qtype" style="margin-bottom:10px">Bear College · LSAT Practice</div>
   <h1>LSAT Diagnostic Mini-Test</h1>
   <p class="sub">Ten original questions per set, in two sections built in the style of the digital LSAT: 6 Logical Reasoning and 4 Reading Comprehension. Every attempt is saved on this device so you can go back to your mistakes, with a full explanation of every answer choice.</p>
-  <div class="qtype" style="margin:0 0 8px">1 · Choose a set</div>
-  <div class="modes" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${SETS.map(s=>`<button class="mode ${pickedSet===s.id?"on":""}" data-act="pickset" data-i="${s.id}"><b>Mock ${s.id}</b><span>${esc(s.topic)}</span></button>`).join("")}</div>
+  <div class="qtype" style="margin:0 0 8px">1 · Choose a mock for each section</div>
+  <div class="qtype" style="margin:10px 0 6px;color:var(--ink2)">Logical Reasoning · 6 questions</div>
+  <div class="modes" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${SETS.map(s=>`<button class="mode ${pickedLR===s.id?"on":""}" data-act="pickset" data-sec="LR" data-i="${s.id}"><b>Mock ${s.id}</b><span>${esc(s.topic.split(", ").slice(1).join(", "))}</span></button>`).join("")}</div>
+  <div class="qtype" style="margin:14px 0 6px;color:var(--ink2)">Reading Comprehension · 4 questions + passage</div>
+  <div class="modes" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">${SETS.map(s=>`<button class="mode ${pickedRC===s.id?"on":""}" data-act="pickset" data-sec="RC" data-i="${s.id}"><b>Mock ${s.id}</b><span>${esc(s.topic.split(", ")[0])}</span></button>`).join("")}</div>
   <div class="qtype" style="margin:18px 0 8px">2 · Choose a mode</div>
   <div class="modes">
    <button class="mode" data-act="start" data-mode="timed"><b>Timed 22-Minute Mini-Test</b><span>Logical Reasoning 12:00, then Reading Comprehension 10:00. Sections lock when submitted, like the real exam.</span></button>
@@ -516,11 +568,12 @@ function topbar(){
   const low=t<=60;
   const showT=timed&&(!S.hide||low);
   return `<div class="top">
-   <div><div class="title">LSAT Diagnostic Mini-Test</div><div class="sec">${timed?sec.n+" · "+sec.name:"Untimed practice · all questions"}</div></div>
+   <div style="min-width:0"><div class="title">LSAT Diagnostic Mini-Test</div><div class="sec">${timed?sec.n+" · "+sec.name:"Untimed practice"}</div></div>
    <div class="sp"></div>
-   ${timed?`<div class="timer ${low?"low":""}" id="timer">${showT?fmt(t):"––:––"}</div><button class="tbtn ${S.hide?"on":""}" data-act="hide">${S.hide?"Show Timer":"Hide Timer"}</button>`:""}
-   <div class="sizes" role="group" aria-label="Text size">${["S","M","L"].map(z=>`<button class="tbtn ${S.size===z?"on":""}" data-act="size" data-v="${z}">${{S:"Small",M:"Medium",L:"Large"}[z]}</button>`).join("")}</div>
-   <button class="submit" data-act="submit">${timed?"Submit Section":"Submit Test"}</button>
+   ${timed?`<div class="timer ${low?"low":""}" id="timer" data-act="hide" title="Tap to hide or show">${showT?fmt(t):"––:––"}</div><button class="tbtn hide-m ${S.hide?"on":""}" data-act="hide">${S.hide?"Show Timer":"Hide Timer"}</button>`:""}
+   <button class="tbtn m-only" data-act="sizecycle" aria-label="Change text size">Aa</button>
+   <div class="sizes hide-m" role="group" aria-label="Text size">${["S","M","L"].map(z=>`<button class="tbtn ${S.size===z?"on":""}" data-act="size" data-v="${z}">${{S:"Small",M:"Medium",L:"Large"}[z]}</button>`).join("")}</div>
+   <button class="submit" data-act="submit">${timed?'<span class="d-only">Submit Section</span><span class="m-only">Submit</span>':'<span class="d-only">Submit Test</span><span class="m-only">Submit</span>'}</button>
   </div>`;
 }
 function stimHTML(q){
@@ -537,7 +590,7 @@ function choicesHTML(q){
 }
 function questionHTML(q){
   return `<div class="qmeta"><span class="qnum">Question ${q.id+1}</span><span class="qtype">${esc(q.type)}</span>
-   <button class="flag ${S.flag[q.id]?"on":""}" data-act="flag" aria-pressed="${S.flag[q.id]}">⚑ ${S.flag[q.id]?"Flagged":"Flag for Review"}</button></div>`;
+   <button class="flag ${S.flag[q.id]?"on":""}" data-act="flag" aria-pressed="${S.flag[q.id]}">⚑ <span class="d-only">${S.flag[q.id]?"Flagged":"Flag for Review"}</span><span class="m-only">${S.flag[q.id]?"Flagged":"Flag"}</span></button></div>`;
 }
 function navHTML(){
   const timed=S.mode==="timed";
@@ -548,7 +601,7 @@ function navHTML(){
   }).join("");
   const range=timed?SEC[S.sec].idx:CS.Q.map(q=>q.id);
   const first=range[0],last=range[range.length-1];
-  return `<div class="nav"><button class="step" data-act="prev" ${S.cur<=first?"disabled":""}>← Previous</button><div class="pills">${pills}</div><button class="step" data-act="next" ${S.cur>=last?"disabled":""}>Next →</button>
+  return `<div class="nav"><button class="step" data-act="prev" ${S.cur<=first?"disabled":""}><span class="m-only">‹</span><span class="d-only lbl">← Previous</span></button><div class="pills">${pills}</div><button class="step" data-act="next" ${S.cur>=last?"disabled":""}><span class="m-only">›</span><span class="d-only lbl">Next →</span></button>
    <div class="legend"><span><i style="background:#0F172A;border-color:#0F172A"></i>Answered</span><span><i></i>Unanswered</span><span><i style="outline:2px solid #60A5FA;border-color:#fff"></i>Current</span><span><i style="background:#F59E0B;border-color:#F59E0B"></i>Flagged</span></div></div>`;
 }
 function modalHTML(){
@@ -562,11 +615,13 @@ function renderTest(){
   document.documentElement.style.setProperty("--fs",sizeVar());
   let main;
   if(q.sec==="RC"){
-    main=`<main><div class="split"><div class="pane left">${passageHTML()}</div><div class="pane">${questionHTML(q)}<div class="ask" style="margin-top:6px">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
+    const tab=S.rcTab||"passage";
+    main=`<main data-tab="${tab}"><div class="rctabs"><button class="${tab==="passage"?"on":""}" data-act="rctab" data-v="passage">Passage</button><button class="${tab==="question"?"on":""}" data-act="rctab" data-v="question">Question ${q.id+1}</button></div><div class="split"><div class="pane left">${passageHTML()}<button class="mobnext m-only" data-act="rctab" data-v="question">Go to question ${q.id+1} →</button></div><div class="pane"><button class="mobback m-only" data-act="rctab" data-v="passage">← Re-read passage</button>${questionHTML(q)}<div class="ask" style="margin-top:6px">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
   }else{
     main=`<main><div class="single"><div class="card">${questionHTML(q)}${stimHTML(q)}<div class="ask">${esc(q.ask)}</div>${choicesHTML(q)}</div></div></main>`;
   }
   $("#app").innerHTML=topbar()+main+navHTML()+modalHTML();
+  const cp=$(".pill.cur"),pl=$(".pills");if(cp&&pl)pl.scrollLeft=cp.offsetLeft-pl.clientWidth/2+cp.offsetWidth/2;
 }
 
 /* ───────── Flow ───────── */
@@ -607,12 +662,12 @@ function score(){
 const GEN_PROMPT=`Create a new case set for my Bear College LSAT diagnostic mini-test. Keep the exact same format: 6 original Logical Reasoning questions (Flaw in the Reasoning, Strengthen, Weaken, Necessary Assumption, Must Be True / Inference with conditional logic and quantifiers, Parallel Reasoning) and 1 original 400–450 word Reading Comprehension passage with numbered paragraphs [1]–[4] and 4 questions (Main Point, Author’s Attitude, Specific Detail / Inference, Application). Use different topics from the last set. For each question give five choices (A–E), the correct answer, a premise/conclusion breakdown (or paragraph reference), why the correct answer is right, and a trap analysis for every wrong choice (e.g. Out of Scope, Reverses the Conditional, Too Strong). Then add the new content to the lsat page as a new set (a RAW4 array, a PASSAGE4 array, and an entry in the SETS list).`;
 function showResults(){
   clearInterval(S.tick);
-  const r=score(),att={id:Date.now(),ts:Date.now(),set:S.set,mode:S.mode,ans:S.ans.slice(),correct:r.correct,lr:r.lr,rc:r.rc,scaled:SCALE[r.correct]};
+  const r=score(),att={id:Date.now(),ts:Date.now(),set:S.set,rcSet:S.rcSet,mode:S.mode,ans:S.ans.slice(),correct:r.correct,lr:r.lr,rc:r.rc,scaled:SCALE[r.correct]};
   saveAtt(att);S.attempt=att;S.screen="results";S.modal=null;S.rv=0;rerender();window.scrollTo(0,0);
 }
 function viewAttempt(att){
-  CS=SETS[att.set-1];
-  S={screen:"results",mode:att.mode,set:att.set,ans:att.ans.slice(),rv:0,tick:null,attempt:att};
+  CS=compose(att.set,att.rcSet);
+  S={screen:"results",mode:att.mode,set:att.set,rcSet:att.rcSet||att.set,ans:att.ans.slice(),rv:0,tick:null,attempt:att};
   rerender();window.scrollTo(0,0);
 }
 function openMistakes(){
@@ -652,7 +707,7 @@ function renderResults(){
   const q=CS.Q[S.rv],mine=S.ans[q.id];
   const pills=CS.Q.map(x=>`<button class="rvpill ${r.ok[x.id]?"ok":"no"} ${S.rv===x.id?"cur":""}" data-act="rv" data-i="${x.id}">${x.id+1}</button>`).join("");
   $("#app").innerHTML=`<div class="res">
-   <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-act="home">← All attempts</button><span style="color:var(--ink3);font-size:13px">Mock ${S.set} · ${S.mode==="timed"?"Timed":"Untimed"} · ${att?dstr(att.ts):""} · saved on this device</span></div>
+   <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><button class="btn" data-act="home">← All attempts</button><span style="color:var(--ink3);font-size:13px">${mockLabel(S.set,S.rcSet)} · ${S.mode==="timed"?"Timed":"Untimed"} · ${att?dstr(att.ts):""} · saved on this device</span></div>
    <div class="hero"><div class="score"><small>Estimated scaled score</small>${est}</div><div><div style="font-size:18px;font-weight:700">${r.correct} of 10 correct${r.un?` · ${r.un} unanswered`:""}</div><div style="color:#CBD5E1;margin-top:6px;line-height:1.55;font-size:14px">Rough estimate on the 120–180 scale from ten questions. Use it to spot patterns, not to predict a real score.</div></div></div>
    <div class="grid2">
     <div class="card"><b>By section</b><table style="margin-top:8px"><tr><td>Logical Reasoning</td><td style="width:60px">${r.lr}/6</td><td style="width:110px"><div class="bar"><i style="width:${r.lr/6*100}%"></i></div></td></tr><tr><td>Reading Comprehension</td><td>${r.rc}/4</td><td><div class="bar"><i style="width:${r.rc/4*100}%"></i></div></td></tr></table></div>
@@ -672,7 +727,7 @@ function renderResults(){
 function renderMistakes(){
   document.documentElement.style.setProperty("--fs","17px");
   const list=S.mist,m=list[S.rv],set=SETS[m.set-1],q=set.Q[m.id];
-  const stats={};loadAtt().forEach(a=>{const s=SETS[a.set-1];if(!s)return;s.Q.forEach(x=>{(stats[x.type]=stats[x.type]||{n:0,c:0});stats[x.type].n++;if(a.ans[x.id]===x.pos)stats[x.type].c++})});
+  const stats={};loadAtt().forEach(a=>{if(!SETS[a.set-1])return;compose(a.set,a.rcSet).Q.forEach(x=>{(stats[x.type]=stats[x.type]||{n:0,c:0});stats[x.type].n++;if(a.ans[x.id]===x.pos)stats[x.type].c++})});
   const worst=Object.entries(stats).filter(([,v])=>v.n-v.c>0).sort((a,b)=>(a[1].c/a[1].n)-(b[1].c/b[1].n)).slice(0,3).map(([k,v])=>`${k} (${v.c}/${v.n})`);
   const pills=list.map((x,i)=>`<button class="rvpill no ${S.rv===i?"cur":""}" data-act="rv" data-i="${i}">${i+1}</button>`).join("");
   $("#app").innerHTML=`<div class="res">
@@ -692,27 +747,29 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-act]");
   if(!el)return;
   const a=el.dataset.act,i=+el.dataset.i;
-  if(a==="pickset"){pickedSet=i;startScreen();return}
+  if(a==="pickset"){if(el.dataset.sec==="RC")pickedRC=i;else pickedLR=i;startScreen();return}
   if(a==="viewatt"){const at=loadAtt().find(x=>x.id===i);if(at)viewAttempt(at);return}
   if(a==="mistakes"){openMistakes();return}
   if(a==="clear"){if(el.dataset.sure){mem=[];try{localStorage.removeItem(KEY)}catch(_){}startScreen()}else{el.dataset.sure="1";el.textContent="Click again to delete all attempts"}return}
-  if(a==="start"){S=fresh(el.dataset.mode,pickedSet);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0)}
+  if(a==="start"){S=fresh(el.dataset.mode,pickedLR,pickedRC);renderTest();if(S.mode==="timed")startTimer();window.scrollTo(0,0)}
   else if(!S)return;
   else if(a==="pick"){if(e.target.closest(".xb"))return;S.ans[S.cur]=S.ans[S.cur]===i?null:i;renderTest()}
   else if(a==="elim"){e.stopPropagation();S.elim[S.cur][i]=!S.elim[S.cur][i];renderTest()}
   else if(a==="flag"){S.flag[S.cur]=!S.flag[S.cur];renderTest()}
-  else if(a==="go"){S.cur=i;renderTest();window.scrollTo(0,0)}
+  else if(a==="go"){if(CS.Q[i].sec==="RC"&&CS.Q[S.cur].sec!=="RC")S.rcTab="passage";S.cur=i;renderTest();window.scrollTo(0,0)}
   else if(a==="prev"){S.cur--;renderTest();window.scrollTo(0,0)}
-  else if(a==="next"){S.cur++;renderTest();window.scrollTo(0,0)}
+  else if(a==="next"){if(CS.Q[S.cur+1].sec==="RC"&&CS.Q[S.cur].sec!=="RC")S.rcTab="passage";S.cur++;renderTest();window.scrollTo(0,0)}
   else if(a==="hide"){S.hide=!S.hide;renderTest()}
   else if(a==="size"){S.size=el.dataset.v;renderTest()}
+  else if(a==="sizecycle"){S.size={S:"M",M:"L",L:"S"}[S.size];renderTest()}
+  else if(a==="rctab"){S.rcTab=el.dataset.v;renderTest();window.scrollTo(0,0)}
   else if(a==="submit")askSubmit();
   else if(a==="mcancel"){S.modal=null;renderTest()}
   else if(a==="mok"){const m=S.modal;S.modal=null;if(m&&m.act==="finish")finishSection(false);else renderTest()}
   else if(a==="rv"){S.rv=i;rerender()}
   else if(a==="rvprev"){S.rv--;rerender()}
   else if(a==="rvnext"){S.rv++;rerender()}
-  else if(a==="retake"){const m=S.mode,st=S.set;S=fresh(m,st);renderTest();if(m==="timed")startTimer();window.scrollTo(0,0)}
+  else if(a==="retake"){const m=S.mode,st=S.set,sr=S.rcSet;S=fresh(m,st,sr);renderTest();if(m==="timed")startTimer();window.scrollTo(0,0)}
   else if(a==="home"){clearInterval(S.tick);startScreen()}
   else if(a==="copy"){
     const ta=$("#gen");let ok=false;
@@ -728,9 +785,11 @@ document.addEventListener("contextmenu",e=>{
 
 /* ───────── Highlighting ───────── */
 let pending=null;
+let selT;document.addEventListener("selectionchange",()=>{clearTimeout(selT);selT=setTimeout(checkSel,350)});
 document.addEventListener("mouseup",()=>setTimeout(checkSel,0));
 document.addEventListener("touchend",()=>setTimeout(checkSel,250));
 document.addEventListener("mousedown",e=>{if(!e.target.closest("#hltb"))hideTB()});
+$("#hltb").addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(b){e.preventDefault();applyHL(b.dataset.hl)}});
 function hideTB(){$("#hltb").style.display="none"}
 function checkSel(){
   if(!S||S.screen!=="test")return hideTB();
@@ -744,7 +803,7 @@ function checkSel(){
   const b=r.getBoundingClientRect(),tb=$("#hltb");
   tb.style.display="flex";
   tb.style.left=Math.max(8,Math.min(innerWidth-190,b.left+b.width/2-90))+"px";
-  tb.style.top=Math.max(8,b.top-48)+"px";
+  tb.style.top=(matchMedia("(pointer:coarse)").matches?Math.min(innerHeight-60,b.bottom+14):Math.max(8,b.top-48))+"px";
 }
 function applyHL(kind){
   if(!pending)return;
