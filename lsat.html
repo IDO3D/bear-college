@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#070A11">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LSAT Diagnostic Mini-Test · Bear College</title>
 <style>
@@ -686,6 +685,9 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:non
  .themebtn{right:12px;padding:6px 12px;min-height:36px}
 }
 .t-score.empty .row-b{margin:0}
+html{background:#070A11;min-height:100%}
+html[data-theme=light]{background:#EEF3FA}
+body{min-height:100vh;min-height:100dvh}
 </style>
 </head>
 <body>
@@ -1042,7 +1044,7 @@ function sizeVar(){return (innerWidth<=820?{S:"14px",M:"16px",L:"19px"}:{S:"15px
 /* ───────── Screens ───────── */
 const KEY="bear-lsat-attempts-v1";let mem=[];
 const TKEY="bear-lsat-theme";
-function setTheme(t){document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="light"?"#F2F5FA":"#070A11";try{localStorage.setItem(TKEY,t)}catch(_){}}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(TKEY,t)}catch(_){}}
 (function(){let t="dark";try{t=localStorage.getItem(TKEY)||"dark"}catch(_){}setTheme(t)})();
 function loadAtt(){try{const v=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(v)&&(v.length||!mem.length))return v}catch(_){}return mem}
 function saveAtt(a){const list=loadAtt();list.unshift(a);mem=list;try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,100)))}catch(_){}}
