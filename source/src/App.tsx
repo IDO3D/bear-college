@@ -6,8 +6,9 @@ import { exportPlanPdf } from './report';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, type AccelId, type FellowshipId, type School, type Track } from './data';
-import { accelApplies, fmt, fmtFull, simulate, type Result, type Settings, type YearRow } from './model';
+import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
+import { accelApplies, crossoverAge, fmt, fmtFull, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
+import { WorkNowCard, type WorkNowView } from './components/WorkNow';
 import { LawPaths, Loans, Method, Scholarships, type PathStat } from './components/Drawer';
 import { TrajectoryChart, type View } from './components/TrajectoryChart';
 import { Goal } from './components/RoadToMillion';
@@ -273,7 +274,7 @@ export default function App() {
 
             <main className="px-5" style={{ paddingBottom: 'calc(112px + env(safe-area-inset-bottom))' }}>
               <div key={`${tab}-${refreshKey}`} className="enter">
-                  {tab === 'plan' && <PlanTab r={active} track={track} s={s} setS={setS} name={label(active.school.id, track)} userName={userName} results={results} setActive={setActive} go={go} openLawPaths={() => setSheet('lawpaths')} />}
+                  {tab === 'plan' && <PlanTab r={active} track={track} s={s} setS={setS} name={label(active.school.id, track)} userName={userName} results={results} setActive={setActive} go={go} openLawPaths={() => setSheet('lawpaths')} profileField={profile.field} />}
                   {tab === 'compare' && (
                     <CompareTab track={track} setTrack={setTrack} schools={schools} results={results} activeId={active.school.id} setActive={setActive}
                       pinned={pinned} togglePin={togglePin} openLawPaths={() => setSheet('lawpaths')} ouRes={ouRes} switchOu={switchOu}
@@ -636,7 +637,8 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.le
 const debtFreeRow = (r: Result) => (r.debtAtGrad < 1 ? null : r.rows.find((y) => y.year > r.schoolYears && y.loanBalance < 1) ?? null);
 const interestPaid = (r: Result) => { const f = debtFreeRow(r); if (!f) return null; return Math.max(0, r.rows.filter((y) => y.year <= f.year).reduce((t, y) => t + y.loanPayments, 0) - r.debtAtGrad); };
 
-function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, openLawPaths }: {
+function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, openLawPaths, profileField }: {
+  profileField?: string;
   r: Result; track: Track; s: Settings; setS: React.Dispatch<React.SetStateAction<Settings>>; name: string; userName: string;
   results: Record<string, Result>; setActive: (id: string) => void; go: (t: Tab) => void; openLawPaths: () => void;
 }) {
@@ -659,9 +661,20 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
   const debtFree = debtFreeRow(r);
   const endAge = r.millionAge ?? s.age + r.rows.length - 1;
 
+  // working now instead of grad school: same assumptions, no grad-school loans
+  const workNow = useMemo<WorkNowView>(() => {
+    const major = BACHELOR_MAJORS.find((m) => m.id === s.baseMajor) ?? matchMajor(profileField);
+    const salary = s.baseSalary ?? major.salary;
+    const work = simulateWorkNow(s, salary);
+    const grad = simulate(r.school, track, s, 45, false);
+    const at = (rows: { age: number; netWorth: number }[]) => (age: number) => rows.find((x) => x.age === age)?.netWorth ?? null;
+    return { major, salary, custom: s.baseSalary != null, crossover: crossoverAge(grad.rows, work.rows, r.schoolYears), gradAt: at(grad.rows), workAt: at(work.rows),
+      gradMillion: grad.millionAge, workMillion: work.millionAge, schoolEnd: s.age + r.schoolYears - 1 };
+  }, [r, track, s, profileField]);
+
   // chart
   const rows = span === '10' ? r.years : r.rows;
-  const data = rows.map((y) => ({ age: y.age, v: y.netWorth }));
+  const data = rows.map((y) => ({ age: y.age, v: y.netWorth, b: workNow.workAt(y.age) }));
   const minI = data.reduce((m, d, i) => (d.v < data[m].v ? i : m), 0);
   const keyIdx = new Set([0, minI, data.length - 1]);
   const lastSchoolAge = s.age + r.schoolYears - 1;
@@ -748,6 +761,7 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
               {span === 'm' && <ReferenceLine y={1e6} stroke={pal.gold} strokeDasharray="4 4" />}
               <XAxis dataKey="age" axisLine={false} tickLine={false} interval={span === '10' ? 1 : 'preserveStartEnd'} minTickGap={18} />
               <YAxis hide domain={[(m: number) => Math.min(0, m), (m: number) => Math.max(0, m)]} />
+              <Area type="monotone" dataKey="b" stroke={pal.gold} strokeWidth={1.6} strokeDasharray="5 4" fill="none" dot={false} isAnimationActive={false} />
               <Area type="monotone" dataKey="v" stroke={pal.line} strokeWidth={2.2} fill="url(#heroFill)" dot={false} isAnimationActive={false}
                 label={(p: { x: number; y: number; index: number; value: number }) => keyIdx.has(p.index) ? <PointTag key={p.index} x={p.x} y={p.y} value={p.value} theme={theme} /> : <g key={p.index} />} />
             </AreaChart>
@@ -756,6 +770,7 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
         <div className="flex items-center gap-3 mt-2 text-[10.5px]" style={{ color: 'var(--ink-3)' }}>
           <span className="flex items-center gap-1.5"><i className="w-2.5 h-2.5 rounded-[3px]" style={{ background: 'rgb(var(--accent-rgb) / .25)' }} />School years</span>
           <span className="flex items-center gap-1.5"><i className="w-3 border-t border-dashed" style={{ borderColor: pal.line }} />$0</span>
+          <span className="flex items-center gap-1.5" data-testid="legend-worknow"><i className="w-3 border-t-2 border-dashed" style={{ borderColor: pal.gold }} />Working now</span>
           {span === 'm' && <span className="flex items-center gap-1.5"><i className="w-3 border-t border-dashed" style={{ borderColor: pal.gold }} />$1M</span>}
         </div>
       </section>
@@ -769,6 +784,8 @@ function PlanTab({ r, track, s, setS, name, userName, results, setActive, go, op
           {stats.map((x) => <StatCard key={x.k} {...x} />)}
         </div>
       </section>
+
+      <WorkNowCard v={workNow} s={s} setS={setS} pathName={name} colors={{ grad: pal.line, work: pal.gold, up: pal.green, down: pal.red }} />
 
       <section className="glass p-5">
         <div className="flex items-baseline justify-between">

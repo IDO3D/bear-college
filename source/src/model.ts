@@ -18,6 +18,8 @@ export interface Settings {
   targetAge: number; // goal age for $1M
   ret: number; // yearly investment return on savings
   accel: AccelId[];
+  baseMajor?: string; // 'Work now' comparison: undergraduate major id ('' = match the profile)
+  baseSalary?: number | null; // your own starting salary without grad school
 }
 
 /** One year of the simulation. Money flows are for that year; balances are end of year. */
@@ -88,6 +90,12 @@ export function accelApplies(id: AccelId, school: School): boolean {
 
 const HORIZON = 45;
 
+/** Living costs after school: what the plan assumes, but never more than 90% of take-home pay after loans and childcare,
+ *  and never below a bare-bones budget. People spend less when they earn less. */
+function spendable(wanted: number, takeHome: number, grow: number): number {
+  return Math.min(wanted, Math.max(ASSUME.spendShare * takeHome, ASSUME.minLiving * grow));
+}
+
 /** Yearly RAP payment (P.L. 119-21): AGI ≤ $10K pays $120/yr; above that 1%–10% of AGI by $10K bracket, minus $600/yr per dependent, never below $120. */
 export function rapAnnual(agi: number, dependents: number): number {
   if (agi <= 10000) return 120;
@@ -95,7 +103,7 @@ export function rapAnnual(agi: number, dependents: number): number {
   return Math.max(120, pct * agi - 600 * dependents);
 }
 
-export function simulate(school: School, track: Track, s: Settings, horizon = HORIZON): Result {
+export function simulate(school: School, track: Track, s: Settings, horizon = HORIZON, stopAtMillion = true): Result {
   const isPhd = school.kind === 'phd';
   const isMs = school.kind === 'ms';
   if (school.kind !== kindOf(track)) track = school.kind === 'law' ? 'jd' : school.kind;
@@ -208,7 +216,8 @@ export function simulate(school: School, track: Track, s: Settings, horizon = HO
       }
       const baseLiving = on('frugal') && k < 3 ? ASSUME.frugalLiving : ASSUME.postGradLiving;
       // Costs grow 4%/yr until graduation, then with inflation (~3%/yr), the same pace as raises after year 10.
-      const living = (baseLiving + (s.married ? ASSUME.marriedLivingExtra : 0)) * Math.pow(1 + ASSUME.growth, schoolYears) * Math.pow(1 + ASSUME.livingGrowth, k);
+      const livingGrow = Math.pow(1 + ASSUME.growth, schoolYears) * Math.pow(1 + ASSUME.livingGrowth, k);
+      const livingWanted = (baseLiving + (s.married ? ASSUME.marriedLivingExtra : 0)) * livingGrow;
       const iF = fed * fedR, iP = priv * privR;
       let pF: number;
       if (career.pslf) {
@@ -225,6 +234,7 @@ export function simulate(school: School, track: Track, s: Settings, horizon = HO
       }
       const pP = Math.min(payP, priv + iP);
       priv = Math.max(0, priv + iP - pP);
+      const living = spendable(livingWanted, earned + match + spouse + credit - taxes - childcare - pF - pP, livingGrow);
       if (career.pslf && k === 9) { fed = 0; notes.push('PSLF forgiveness'); }
       if (k === 0) annualPayment = pF + pP;
       const saved = earned + match + spouse + credit - taxes - living - childcare - pF - pP;
@@ -235,7 +245,7 @@ export function simulate(school: School, track: Track, s: Settings, horizon = HO
     }
     rows.push(row);
     if (millionYear === null && row.netWorth >= 1e6) millionYear = y + 1;
-    if (millionYear !== null && y >= Math.max(9, millionYear)) break;
+    if (stopAtMillion && millionYear !== null && y >= Math.max(9, millionYear)) break;
   }
 
   return {
@@ -254,3 +264,48 @@ export const fmt = (v: number) => {
   return `${sgn}$${Math.round(a).toLocaleString('en-US')}`;
 };
 export const fmtFull = (v: number) => `${v < 0 ? '−' : ''}$${Math.round(Math.abs(v)).toLocaleString('en-US')}`;
+
+/** One year of the 'work now' path. */
+export interface WorkRow { year: number; age: number; income: number; netWorth: number }
+
+/**
+ * Skip grad school: start working at `startSalary` the year grad school would have started.
+ * Same rules as the grad-school path after graduation: raises, taxes, living costs (no school-year growth),
+ * spouse, children, returns, and your 401(k) and frugal-living choices. No grad-school loans.
+ */
+export function simulateWorkNow(s: Settings, startSalary: number, horizon = HORIZON): { rows: WorkRow[]; millionAge: number | null } {
+  const spouse = s.married ? s.spouseIncome * ASSUME.spouseShare : 0;
+  const credit = s.children * s.childCredit;
+  let inv = 0; let millionAge: number | null = null;
+  const rows: WorkRow[] = [];
+  for (let y = 0; y < horizon; y++) {
+    inv += inv > 0 ? inv * s.ret : 0;
+    const salary = startSalary * Math.pow(1 + ASSUME.raise, Math.min(y, 10)) * Math.pow(1 + ASSUME.lateRaise, Math.max(0, y - 10));
+    let taxes = salary * taxRate(salary);
+    let match = 0;
+    if (s.accel.includes('k401')) {
+      match = ASSUME.matchRate * salary;
+      const contrib = Math.min(ASSUME.k401Limit * Math.pow(1 + ASSUME.growth, y), salary * 0.5);
+      taxes -= contrib * Math.min(0.45, taxRate(salary) + 0.06);
+    }
+    const baseLiving = s.accel.includes('frugal') && y < 3 ? ASSUME.frugalLiving : ASSUME.postGradLiving;
+    const livingGrow = Math.pow(1 + ASSUME.livingGrowth, y);
+    const childcare = s.children * s.childCost * Math.pow(1 + ASSUME.growth, y);
+    const living = spendable((baseLiving + (s.married ? ASSUME.marriedLivingExtra : 0)) * livingGrow, salary + match + spouse + credit - taxes - childcare, livingGrow);
+    inv += salary + match + spouse + credit - taxes - living - childcare;
+    rows.push({ year: y + 1, age: s.age + y, income: salary + match, netWorth: inv });
+    if (millionAge === null && inv >= 1e6) millionAge = s.age + y;
+  }
+  return { rows, millionAge };
+}
+
+/** First age (after school ends) from which grad school stays ahead of working now, or null if it never does. */
+export function crossoverAge(grad: { age: number; netWorth: number }[], work: { age: number; netWorth: number }[], schoolYears: number): number | null {
+  const n = Math.min(grad.length, work.length);
+  for (let i = schoolYears; i < n; i++) {
+    let stays = true;
+    for (let j = i; j < n; j++) if (grad[j].netWorth < work[j].netWorth) { stays = false; break; }
+    if (stays) return grad[i].age;
+  }
+  return null;
+}

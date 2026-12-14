@@ -181,6 +181,8 @@ export const ASSUME = {
   matchRate: 0.04, // typical employer 401(k) match (estimate)
   k401Limit: 25500, // 2027 employee 401(k) limit (IRS)
   frugalLiving: 40000, // 'live like a student' living cost
+  spendShare: 0.9, // after school, spending is capped at 90% of take-home pay after loans (estimate)
+  minLiving: 30000, // bare-bones single living budget floor (estimate)
   defaultReturn: 0.07,
   jdphdStipend: 32000, // funded media & communication Ph.D. stipend after the J.D. years (estimate)
   llmTuition: 35000, // one-year LL.M. tuition (estimate)
@@ -406,3 +408,59 @@ export function suggestFromGoals(goalIds: string[]) {
 
 /** One icon per path, matching the goal icons. */
 export const TRACK_ICON: Record<Track, string> = { jd: '⚖️', jdm: '🖥️', jdmba: '💼', jdmsw: '🏡', jdmpa: '🏛️', jdmph: '🩺', llm: '📜', jdphd: '🔬', sjd: '🎓', phd: '🧠', ms: '🎨' };
+
+/* ═══════════ Working now instead of grad school ═══════════
+   Early-career median pay (ages 22–27, full-time, bachelor's degree only) by undergraduate major.
+   Source: Federal Reserve Bank of New York, "The Labor Market for Recent College Graduates",
+   outcomes by major, February 2026 release (2024 American Community Survey data). */
+export interface BachelorMajor { id: string; label: string; salary: number; keys: string[] }
+export const WORK_NOW_SOURCE = 'New York Fed, Labor Market for Recent College Graduates (Feb 2026 release, 2024 data): median pay at ages 22–27, full-time, bachelor’s only';
+export const BACHELOR_MAJORS: BachelorMajor[] = [
+  { id: 'all', label: 'All majors (median)', salary: 58000, keys: [] },
+  { id: 'mass-media', label: 'Mass media', salary: 50000, keys: ['media', 'film', 'video', 'broadcast', 'radio', 'television', 'cinema', 'production', 'digital media', 'creative media'] },
+  { id: 'communications', label: 'Communications', salary: 52000, keys: ['communication', 'comm '] },
+  { id: 'journalism', label: 'Journalism', salary: 49000, keys: ['journalism'] },
+  { id: 'advertising', label: 'Advertising & PR', salary: 60000, keys: ['advertising', 'public relations', ' pr'] },
+  { id: 'graphic-design', label: 'Graphic design', salary: 50000, keys: ['graphic', 'design', 'ux', 'ui'] },
+  { id: 'fine-arts', label: 'Fine arts', salary: 45000, keys: ['fine art', 'studio art', 'art'] },
+  { id: 'performing-arts', label: 'Performing arts', salary: 44000, keys: ['theater', 'theatre', 'music', 'dance', 'performing'] },
+  { id: 'english', label: 'English', salary: 48000, keys: ['english', 'literature', 'writing'] },
+  { id: 'history', label: 'History', salary: 47500, keys: ['history'] },
+  { id: 'philosophy', label: 'Philosophy', salary: 52000, keys: ['philosophy', 'religio'] },
+  { id: 'liberal-arts', label: 'Liberal arts', salary: 45000, keys: ['liberal arts', 'general studies', 'humanities'] },
+  { id: 'political-science', label: 'Political science', salary: 52000, keys: ['political', 'government', 'poli sci'] },
+  { id: 'public-policy', label: 'Public policy & law', salary: 55000, keys: ['policy', 'pre-law', 'prelaw', 'legal studies', 'law'] },
+  { id: 'international-affairs', label: 'International affairs', salary: 64000, keys: ['international'] },
+  { id: 'sociology', label: 'Sociology', salary: 49900, keys: ['sociology', 'criminal', 'criminology', 'anthropology'] },
+  { id: 'psychology', label: 'Psychology', salary: 45000, keys: ['psych'] },
+  { id: 'social-services', label: 'Social services', salary: 43000, keys: ['social work', 'social services', 'human services'] },
+  { id: 'economics', label: 'Economics', salary: 72000, keys: ['econ'] },
+  { id: 'finance', label: 'Finance', salary: 70000, keys: ['finance'] },
+  { id: 'accounting', label: 'Accounting', salary: 68000, keys: ['accounting'] },
+  { id: 'marketing', label: 'Marketing', salary: 60000, keys: ['marketing'] },
+  { id: 'business', label: 'General business', salary: 60000, keys: ['business', 'entrepreneur'] },
+  { id: 'business-management', label: 'Business management', salary: 56000, keys: ['management'] },
+  { id: 'information-systems', label: 'Information systems', salary: 67000, keys: ['information systems', 'mis', 'information technology', 'informatics'] },
+  { id: 'computer-science', label: 'Computer science', salary: 87000, keys: ['computer science', 'software', 'cs'] },
+  { id: 'computer-engineering', label: 'Computer engineering', salary: 90000, keys: ['computer engineering'] },
+  { id: 'mechanical-engineering', label: 'Mechanical engineering', salary: 80000, keys: ['mechanical'] },
+  { id: 'electrical-engineering', label: 'Electrical engineering', salary: 82000, keys: ['electrical'] },
+  { id: 'civil-engineering', label: 'Civil engineering', salary: 75000, keys: ['civil'] },
+  { id: 'mathematics', label: 'Mathematics', salary: 70000, keys: ['math', 'statistic'] },
+  { id: 'physics', label: 'Physics', salary: 67000, keys: ['physics'] },
+  { id: 'chemistry', label: 'Chemistry', salary: 50000, keys: ['chemistry'] },
+  { id: 'biology', label: 'Biology', salary: 45000, keys: ['biology', 'pre-med', 'premed', 'life science'] },
+  { id: 'nursing', label: 'Nursing', salary: 70000, keys: ['nursing'] },
+  { id: 'health-services', label: 'Health services', salary: 50000, keys: ['health', 'kinesiology', 'public health'] },
+  { id: 'architecture', label: 'Architecture', salary: 60000, keys: ['architecture'] },
+  { id: 'education', label: 'Education', salary: 45000, keys: ['education', 'teaching'] },
+];
+/** Best match for a free-text major (from the profile). Longer, more specific keys win. */
+export function matchMajor(field: string | undefined): BachelorMajor {
+  const f = ` ${(field ?? '').toLowerCase()} `;
+  let best: { m: BachelorMajor; len: number } | null = null;
+  for (const m of BACHELOR_MAJORS) for (const k of m.keys) {
+    if (f.includes(k) && (!best || k.length > best.len)) best = { m, len: k.length };
+  }
+  return best?.m ?? BACHELOR_MAJORS[0];
+}
