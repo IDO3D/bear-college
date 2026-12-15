@@ -24,7 +24,7 @@ const miles = (a: [number, number], b: [number, number]) => {
 export function schoolForState(kind: Kind, state: string): { id: string; inState: boolean } | null {
   const c = STATE_CENTER[state];
   if (!c) return null;
-  const list = SCHOOLS.filter((s) => s.kind === kind && s.id !== (state === 'OK' ? 'ou' : 'ou-res') && PLACES[s.id]);
+  const list = SCHOOLS.filter((s) => s.kind === kind && s.id !== (state === 'OK' ? 'ou' : 'ou-res') && (!s.residentOf || s.residentOf === state) && PLACES[s.id]);
   if (!list.length) return null;
   const here = list.filter((s) => stateOf(s.id) === state);
   const pool = here.length ? here : list;

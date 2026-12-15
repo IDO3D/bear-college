@@ -8,8 +8,8 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
 import { schoolForState } from './home';
 import { STATE_NAMES } from './components/Account';
-import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, US_STATES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
-import { accelApplies, crossoverAge, fmt, fmtFull, fmtPct, GRADE_AGE, roiGrade, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
+import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, US_STATES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, FIELD_OF, kindOf, type Kind, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
+import { accelApplies, careerIdFor, careerPatch, crossoverAge, fmt, fmtFull, fmtPct, GRADE_AGE, roiGrade, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
 import { GradeChip, WorkNowCard, type WorkNowView } from './components/WorkNow';
 import { LawPaths, Loans, Method, Scholarships, type PathStat } from './components/Drawer';
 import { TrajectoryChart, type View } from './components/TrajectoryChart';
@@ -35,7 +35,9 @@ import georgetownLogo from './assets/logos/georgetown.png';
 /** School logo files supplied by the user, keyed by school id. Schools not listed show a blank slot. */
 const LOGOS: Record<string, string> = { ou: ouLogo, 'oklahoma-hf': ouLogo, 'oklahoma-ms': ouLogo, 'ou-res': ouLogo, uchicago: uchicagoLogo, harvard: harvardLogo, texas: texasLogo, mit: mitLogo, yale: yaleLogo, 'stanford-law': stanfordLogo, 'stanford-phd': stanfordLogo,
   columbia: columbiaLogo, duke: dukeLogo, uva: uvaLogo, 'michigan-law': michiganLogo, umsi: michiganLogo, 'umich-msi': michiganLogo,
-  nyu: nyuLogo, georgetown: georgetownLogo };
+  nyu: nyuLogo, georgetown: georgetownLogo,
+  'ou-mba': ouLogo, 'ou-dnp': ouLogo, 'ou-med': ouLogo, 'ou-mfa': ouLogo, 'ou-msw': ouLogo, 'ou-mph': ouLogo, 'ou-mscs': ouLogo, 'ou-mseng': ouLogo,
+  'duke-msn': dukeLogo, 'harvard-edm': harvardLogo, 'yale-mfa': yaleLogo, 'michigan-msw': michiganLogo, 'columbia-msw': columbiaLogo, 'stanford-mscs': stanfordLogo, 'stanford-mseng': stanfordLogo };
 
 const DEFAULTS: Settings = {
   married: false, spouseIncome: 60000, children: 0, childCost: 15000, childCredit: 2200,
@@ -55,6 +57,14 @@ const TRACKS: { value: Track; label: string; long: string; sub: string }[] = [
   { value: 'sjd', label: 'JD → SJD', long: 'JD → LL.M. → S.J.D.', sub: '7 years · a research doctorate in law' },
   { value: 'phd', label: 'HCI Ph.D.', long: 'Ph.D. in HCI', sub: '5 years · funded, with a stipend' },
   { value: 'ms', label: 'HCI Master’s', long: 'HCI Master’s', sub: '1–2 years · the fastest way into UX' },
+  { value: 'mba', label: 'MBA', long: 'MBA', sub: '2 years · business, consulting and finance' },
+  { value: 'msn', label: 'Nurse practitioner', long: 'Nurse practitioner (MSN/DNP)', sub: '3 years · for registered nurses' },
+  { value: 'med', label: 'M.Ed.', long: 'Master of Education', sub: '1–2 years · for teachers and school leaders' },
+  { value: 'mfa', label: 'MFA', long: 'Master of Fine Arts', sub: '2–3 years · studio art and design' },
+  { value: 'msw', label: 'MSW', long: 'Master of Social Work', sub: '2 years · hospitals, schools and agencies' },
+  { value: 'mph', label: 'MPH', long: 'Master of Public Health', sub: '1–2 years · epidemiology and health programs' },
+  { value: 'mscs', label: 'MS in CS', long: 'MS in Computer Science', sub: '1–2 years · software and machine learning' },
+  { value: 'meng', label: 'MS in Engineering', long: 'MS in Engineering', sub: '2 years · mechanical, electrical, civil' },
 ];
 type Tab = 'plan' | 'compare' | 'adjust' | 'million' | 'resources';
 type Sheet = 'menu' | 'account' | 'pro' | 'lawpaths' | 'loans' | 'scholarships' | 'method' | null;
@@ -87,6 +97,7 @@ export default function App() {
   const [activePhd, setActivePhd] = useState(() => get('activePhd', 'mit'));
   const [activeLaw, setActiveLaw] = useState(() => get('activeLaw', 'ou-res'));
   const [activeMs, setActiveMs] = useState(() => get('activeMs', 'cmu-mhci'));
+  const [activeBy, setActiveBy] = useState<Record<string, string>>(() => get('activeBy', {}));
   const [ouRes, setOuRes] = useState<boolean>(() => get('ouRes', true));
   const [s, setS] = useState<Settings>(() => ({ ...DEFAULTS, ...get('s', {}) }));
   const [pinned, setPinned] = useState<string[]>(() => get('pinned', []));
@@ -120,8 +131,8 @@ export default function App() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
   useEffect(() => {
-    try { localStorage.setItem(STORE, JSON.stringify({ onboarded, track, activePhd, activeLaw, activeMs, ouRes, s, pinned, appearance, name: userName, steps: stepsDone, profile })); } catch { /* storage unavailable */ }
-  }, [onboarded, track, activePhd, activeLaw, activeMs, ouRes, s, pinned, appearance, userName, stepsDone, profile]);
+    try { localStorage.setItem(STORE, JSON.stringify({ onboarded, track, activePhd, activeLaw, activeMs, activeBy, ouRes, s, pinned, appearance, name: userName, steps: stepsDone, profile })); } catch { /* storage unavailable */ }
+  }, [onboarded, track, activePhd, activeLaw, activeMs, activeBy, ouRes, s, pinned, appearance, userName, stepsDone, profile]);
   const uid = session?.user.id;
   // ── Pro: read from the server; Stripe's webhook is the only thing that can change it ──
   const [proTick, setProTick] = useState(0);
@@ -165,6 +176,7 @@ export default function App() {
           if (pl.activePhd) setActivePhd(pl.activePhd as string);
           if (pl.activeLaw) setActiveLaw(pl.activeLaw as string);
           if (pl.activeMs) setActiveMs(pl.activeMs as string);
+          if (pl.activeBy) setActiveBy(pl.activeBy as Record<string, string>);
           if (typeof pl.ouRes === 'boolean') setOuRes(pl.ouRes);
           setS({ ...DEFAULTS, ...(pl.s as Partial<Settings>) });
           if (Array.isArray(pl.pinned)) setPinned(pl.pinned as string[]);
@@ -186,14 +198,14 @@ export default function App() {
         linkedin: profile.linkedin || null, website: profile.website || null, gpa: profile.gpa ?? null, test_type: profile.testType ?? null,
         test_target: profile.testTarget && ((profile.testType === 'LSAT' && profile.testTarget >= 120 && profile.testTarget <= 180) || (profile.testType === 'GRE' && profile.testTarget >= 260 && profile.testTarget <= 340)) ? profile.testTarget : null,
         apply_year: profile.applyYear && profile.applyYear >= 2025 && profile.applyYear <= 2040 ? profile.applyYear : null,
-        plan: { track, activePhd, activeLaw, activeMs, ouRes, s, pinned },
+        plan: { track, activePhd, activeLaw, activeMs, activeBy, ouRes, s, pinned },
       };
       let failed = false;
       try { const { error } = await supabase.from('profiles').upsert(row); failed = !!error; } catch { failed = true; }
       setSyncState(failed ? 'error' : 'saved');
     }, 1200);
     return () => window.clearTimeout(t);
-  }, [uid, cloudReady, userName, profile, track, activePhd, activeLaw, activeMs, ouRes, s, pinned]);
+  }, [uid, cloudReady, userName, profile, track, activePhd, activeLaw, activeMs, activeBy, ouRes, s, pinned]);
   useEffect(() => {
     const bg = theme === 'light' ? '#F2F5FA' : '#070A11';
     document.documentElement.style.background = bg; document.body.style.background = bg;
@@ -210,8 +222,8 @@ export default function App() {
     if (activeLaw === from) setActiveLaw(to);
     setPinned((p) => p.map((k) => (k.startsWith(`${from}|`) ? k.replace(`${from}|`, `${to}|`) : k)));
   };
-  const activeId = kind === 'phd' ? activePhd : kind === 'ms' ? activeMs : activeLaw;
-  const setActive = (id: string) => (kind === 'phd' ? setActivePhd(id) : kind === 'ms' ? setActiveMs(id) : setActiveLaw(id));
+  const activeId = kind === 'phd' ? activePhd : kind === 'ms' ? activeMs : kind === 'law' ? activeLaw : activeBy[kind] ?? schools[0].id;
+  const setActive = (id: string) => (kind === 'phd' ? setActivePhd(id) : kind === 'ms' ? setActiveMs(id) : kind === 'law' ? setActiveLaw(id) : setActiveBy((p) => ({ ...p, [kind]: id })));
   const results = useMemo(() => Object.fromEntries(schools.map((sc) => [sc.id, simulate(sc, track, s)])), [schools, track, s]) as Record<string, Result>;
   const active = results[activeId] ?? results[schools[0].id];
   // ROI grade per school: net worth at 60 vs. skipping grad school and working now
@@ -448,18 +460,20 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
   const [step, setStep] = useState(0);
   const kind = kindOf(track);
   const careers = CAREERS.filter((c) => c.kind === kind);
-  const careerKey = kind === 'phd' ? 'careerPhd' : kind === 'ms' ? 'careerMs' : 'careerLaw';
-  const careerId = s[careerKey];
+  const careerId = careerIdFor(kind, s);
   const career = careers.find((c) => c.id === careerId) ?? careers[0];
   const steps = 5;
   const sug = suggestFromGoals(profile.goals, profile.field);
-  const lawCareer = sug.careers.find((id) => CAREERS.some((c) => c.id === id && c.kind === 'law'));
+  const sugKind = sug.tracks[0] ? kindOf(sug.tracks[0]) : null;
+  const sugCareer = sugKind && (DUALS[sug.tracks[0]]?.career ?? sug.careers.find((id) => CAREERS.some((c) => c.id === id && c.kind === sugKind)));
+  // Paths that fit your goals and major first, best fit first; then the rest
+  const pathOrder = TRACKS.map((t, i) => ({ t, r: sug.tracks.includes(t.value) ? sug.tracks.indexOf(t.value) : 100 + i })).sort((a, b) => a.r - b.r).map((x) => x.t);
   const next = () => {
     if (step === 1 && sug.tracks[0]) {
       const t = sug.tracks[0]; setTrack(t);
-      const k = kindOf(t), key = k === 'phd' ? 'careerPhd' : k === 'ms' ? 'careerMs' : 'careerLaw';
+      const k = kindOf(t);
       const c = DUALS[t]?.career ?? sug.careers.find((id) => CAREERS.some((x) => x.id === id && x.kind === k));
-      if (c) setS((p) => ({ ...p, [key]: c, salaryOverride: null }));
+      if (c) setS((p) => ({ ...p, ...careerPatch(k, c, p), salaryOverride: null }));
     }
     return step < steps - 1 ? setStep(step + 1) : finish();
   };
@@ -525,9 +539,9 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
             {sug.tracks[0] && (
               <div className="glass !rounded-2xl p-4 mt-4" data-testid="goal-suggest">
                 <div className="eyebrow mb-1">Suggested for you</div>
-                <div className="text-[15px] font-semibold">{TRACKS.find((t) => t.value === sug.tracks[0])?.long}{lawCareer && kindOf(sug.tracks[0]) === 'law' ? ` → ${CAREER_INFO[DUALS[sug.tracks[0]]?.career ?? lawCareer]?.short ?? ''}` : ''}</div>
+                <div className="text-[15px] font-semibold">{TRACKS.find((t) => t.value === sug.tracks[0])?.long}{sugCareer && CAREER_INFO[sugCareer] ? ` → ${CAREER_INFO[sugCareer].short}` : ''}</div>
                 <div className="text-[12.5px] mt-1" style={{ color: 'var(--ink-3)' }}>Based on {profile.goals.length > 0 ? 'your goals' : ''}{profile.goals.length > 0 && sug.major ? ' and ' : ''}{sug.major ? `your ${sug.major.toLowerCase()} major` : ''}. Continue to see it, or pick something else on the next screens.</div>
-                {sug.notHere && <div className="text-[12.5px] mt-2 leading-snug" style={{ color: 'var(--ink-3)' }} data-testid="suggest-nothere">Bear College covers law and HCI paths today, so it can’t show {sug.notHere} yet.</div>}
+                {sug.notHere && <div className="text-[12.5px] mt-2 leading-snug" style={{ color: 'var(--ink-3)' }} data-testid="suggest-nothere">Bear College doesn’t cover {sug.notHere} yet.</div>}
               </div>
             )}
           </>
@@ -536,10 +550,10 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
           <>
             <ObHead eyebrow="Question 2 of 4" title="Which path are you weighing?" />
             <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Path">
-              {TRACKS.map((t) => (
+              {pathOrder.map((t) => (
                 <Tile key={t.value} on={track === t.value} onPick={() => setTrack(t.value)} testId={`ob-${t.value}`}
                   top={<><span className="text-[24px] leading-none mb-1" aria-hidden="true" style={{ filter: track === t.value ? undefined : 'grayscale(.5)', opacity: track === t.value ? 1 : 0.85 }}>{TRACK_ICON[t.value]}</span><span className="display text-[19px] font-semibold tracking-tight">{TRACK_INFO[t.value].short}</span></>}
-                  label={TRACK_INFO[t.value].years} sub={sug.tracks.slice(0, 2).includes(t.value) ? '★ For you' : kindOf(t.value) === 'law' ? 'Law' : 'HCI'} />
+                  label={TRACK_INFO[t.value].years} sub={sug.tracks.slice(0, 2).includes(t.value) ? '★ For you' : FIELD_OF[kindOf(t.value)]} />
               ))}
             </div>
             <Detail title={TRACKS.find((t) => t.value === track)!.long} body={TRACK_INFO[track].what}>
@@ -585,7 +599,7 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
             <ObHead eyebrow="Question 4 of 4" title="What do you want to do after?" />
             <div className="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Career">
               {careers.map((c) => (
-                <Tile key={c.id} on={careerId === c.id} onPick={() => setS((p) => ({ ...p, [careerKey]: c.id, salaryOverride: null }))} testId={`ob-${c.id}`}
+                <Tile key={c.id} on={careerId === c.id} onPick={() => setS((p) => ({ ...p, ...careerPatch(kind, c.id, p), salaryOverride: null }))} testId={`ob-${c.id}`}
                   top={<span className="text-[13.5px] font-semibold leading-tight">{CAREER_INFO[c.id]?.short ?? c.label}</span>}
                   label={fmt(c.salary)} sub={sug.careers.slice(0, 3).includes(c.id) ? '★ For you' : 'to start'} />
               ))}
@@ -1202,17 +1216,16 @@ function CareerSwiper({ careers, value, onPick }: { careers: { id: string; label
 
 function AdjustTab({ s, set, setS, kind, active, activeId }: {
   s: Settings; set: <K extends keyof Settings>(k: K, v: Settings[K]) => void; setS: React.Dispatch<React.SetStateAction<Settings>>;
-  kind: 'phd' | 'ms' | 'law'; active: Result; activeId: string;
+  kind: Kind; active: Result; activeId: string;
 }) {
   const careers = CAREERS.filter((c) => c.kind === kind);
-  const careerId = kind === 'phd' ? s.careerPhd : kind === 'ms' ? s.careerMs : s.careerLaw;
-  const careerKey = kind === 'phd' ? 'careerPhd' : kind === 'ms' ? 'careerMs' : 'careerLaw';
+  const careerId = careerIdFor(kind, s) ?? careers[0]?.id;
   const presetFellow = (f: FellowshipId) => set('fellowship', s.fellowship === f ? 'none' : f);
   return (
     <div className="space-y-3 pt-1">
       <Intro title="Adjust" body="Change anything below. The numbers at the top update as you go." />
       <Card n="1" title="Your career" sub="Swipe to compare careers. The one showing is your plan.">
-        <CareerSwiper careers={careers} value={careerId} onPick={(id) => setS((p) => ({ ...p, [careerKey]: id, salaryOverride: null }))} />
+        <CareerSwiper careers={careers} value={careerId} onPick={(id) => setS((p) => ({ ...p, ...careerPatch(kind, id, p), salaryOverride: null }))} />
         <ScrubSlider label="Starting salary" value={s.salaryOverride ?? active.career.salary} min={40000} max={320000} step={5000}
           onChange={(v) => set('salaryOverride', v)} format={usd} hint={s.salaryOverride === null ? active.career.note : 'Custom salary. Tap a career to reset.'} />
       </Card>
@@ -1480,7 +1493,7 @@ function ResourcesTab({ track, done, setDone }: { track: Track; done: number[]; 
   const [f, setF] = useState<'all' | 'mine' | ResCat>('mine');
   const [q, setQ] = useState('');
   const kind = kindOf(track);
-  const list = RESOURCES.filter((r) => (f === 'all' ? true : f === 'mine' ? r.fits.includes(kind) || r.cats.includes('federal') : r.cats.includes(f)))
+  const list = RESOURCES.filter((r) => (f === 'all' ? true : f === 'mine' ? r.fits.includes(kind === 'law' || kind === 'phd' ? kind : 'ms') || r.cats.includes('federal') : r.cats.includes(f)))
     .filter((r) => !q.trim() || `${r.name} ${r.org} ${r.who}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className="space-y-4 pt-1">

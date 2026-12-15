@@ -1,12 +1,20 @@
 // Baseline figures, 2026-27 unless noted. "basis" says how each figure was obtained.
 
-export type Track = 'phd' | 'ms' | 'jd' | 'jdm' | 'jdmba' | 'jdmsw' | 'jdmpa' | 'jdmph' | 'llm' | 'jdphd' | 'sjd';
+/** Professional master's (and nursing practice) degrees outside law and HCI. Each one is its own kind, priced like a master's. */
+export const MASTER_KINDS = ['mba', 'msn', 'med', 'mfa', 'msw', 'mph', 'mscs', 'meng'] as const;
+export type MasterKind = (typeof MASTER_KINDS)[number];
+export type Track = 'phd' | 'ms' | 'jd' | 'jdm' | 'jdmba' | 'jdmsw' | 'jdmpa' | 'jdmph' | 'llm' | 'jdphd' | 'sjd' | MasterKind;
 /** Law dual degrees: 4 years, law plus a professional master's. */
 export const DUALS: Partial<Record<Track, { deg: string; career: string }>> = { jdmba: { deg: 'MBA', career: 'inhouse' }, jdmsw: { deg: 'MSW', career: 'family' }, jdmpa: { deg: 'MPA', career: 'government' }, jdmph: { deg: 'MPH', career: 'government' } };
-export type Kind = 'phd' | 'ms' | 'law';
-export const kindOf = (t: Track): Kind => (t === 'phd' || t === 'ms' ? t : 'law');
+export type Kind = 'phd' | 'ms' | 'law' | MasterKind;
+const isMasterKind = (t: string): t is MasterKind => (MASTER_KINDS as readonly string[]).includes(t);
+export const kindOf = (t: Track): Kind => (t === 'phd' || t === 'ms' || isMasterKind(t) ? t : 'law');
+/** Tuition-paying master's-style programs: the HCI master's and every MASTER_KINDS degree. */
+export const isMaster = (k: Kind) => k !== 'phd' && k !== 'law';
+/** The field each kind belongs to, shown on path cards. */
+export const FIELD_OF: Record<Kind, string> = { phd: 'HCI', ms: 'HCI', law: 'Law', mba: 'Business', msn: 'Nursing', med: 'Education', mfa: 'Arts', msw: 'Social work', mph: 'Public health', mscs: 'Computing', meng: 'Engineering' };
 // Short label added after a school's name, and how many school years each track takes.
-export const TRACK_SUFFIX: Record<Track, string> = { phd: ' Ph.D.', ms: '', jd: ' JD', jdm: ' JD-M', jdmba: ' JD/MBA', jdmsw: ' JD/MSW', jdmpa: ' JD/MPA', jdmph: ' JD/MPH', llm: ' JD+LLM', jdphd: ' JD/PhD', sjd: ' SJD' };
+export const TRACK_SUFFIX: Record<Track, string> = { phd: ' Ph.D.', ms: '', jd: ' JD', jdm: ' JD-M', jdmba: ' JD/MBA', jdmsw: ' JD/MSW', jdmpa: ' JD/MPA', jdmph: ' JD/MPH', llm: ' JD+LLM', jdphd: ' JD/PhD', sjd: ' SJD', mba: ' MBA', msn: ' NP', med: ' M.Ed.', mfa: ' MFA', msw: ' MSW', mph: ' MPH', mscs: ' MS CS', meng: ' MS Eng.' };
 export const TRACK_PROGRAM: Partial<Record<Track, string>> = {
   jdm: 'J.D. + Master’s in HCI (4 yr)',
   jdmba: 'J.D./M.B.A. (4 yr)',
@@ -33,6 +41,7 @@ export interface School {
   stipend: number; // phd only: annual stipend
   stipendMonths: number;
   years?: number; // program length (master's)
+  residentOf?: string; // priced at this state's resident rate (two-letter code)
   basis: string;
   source: string;
 }
@@ -87,6 +96,79 @@ export const SCHOOLS: School[] = [
     vibe: 'The lowest-cost master’s here, on your home campus. Human factors and ergonomics, a research route into a Ph.D. Assistantships can cut tuition further.',
     tuition: 8283, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 30 credit hours × ($413.20 resident + $139 engineering fee) ÷ 2 years', source: 'ou.edu/bursar/tuition_fees' },
 
+  /* ── Business (MBA) ── */
+  { id: 'wharton', kind: 'mba', name: 'Wharton', short: 'Wharton', program: 'MBA · 2 years · Philadelphia', monogram: 'W', accent: ['#011F5B', '#990000'], years: 2,
+    vibe: 'The largest elite MBA, strongest in finance and consulting. The Class of 2025 reported a $185,000 median base salary.',
+    tuition: 93008, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 tuition $87,970 + university fees $5,038 (cost of attendance $135,444 with living costs)', source: 'mba.wharton.upenn.edu/financing-mba/tuition; srfs.upenn.edu' },
+  { id: 'ou-mba', kind: 'mba', name: 'OU Price', short: 'OU MBA', program: 'Full-time MBA · 16 months · Oklahoma City (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'Your home university’s full-time MBA: 48 credit hours in 16 months on the OU-OKC campus, with a study-abroad trip included in tuition.',
+    tuition: 16653, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported total $33,306 for Oklahoma residents ($52,898 non-residents), spread over the 2 academic years the 16 months touch', source: 'ou.edu/price/mba/costs-and-funding' },
+
+  /* ── Nursing (nurse practitioner) ── */
+  { id: 'duke-msn', kind: 'msn', name: 'Duke Nursing', short: 'Duke MSN', program: 'MSN · Family Nurse Practitioner · 8 semesters', monogram: 'D', accent: ['#012169', '#00539B'], years: 3,
+    vibe: 'A top-ranked family nurse practitioner MSN, mostly online with campus intensives. You need a BSN and RN license first.',
+    tuition: 38302, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 49 credit hours × $2,345 (2026-27 MSN rate) = $114,905, over about 3 years (8 semesters)', source: 'nursing.duke.edu MSN tuition; FNP curriculum' },
+  { id: 'ou-dnp', kind: 'msn', name: 'OU Nursing', short: 'OU DNP', program: 'BSN-to-DNP · Family Nurse Practitioner · 3 years (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 3, residentOf: 'OK',
+    vibe: 'OU now trains nurse practitioners through a doctorate: 73 credit hours, full time in 3 years, hybrid. You need a BSN and RN license first.',
+    tuition: 18819, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: average of OU Health’s 2026-27 DNP estimates ($22,187 for 26 hours, $15,452 for 18 hours), for 3 years', source: 'financialservices.ouhsc.edu TF_AY2027 NURS-DNP; nursing.ouhsc.edu BSN-to-DNP FNP' },
+
+  /* ── Education (M.Ed.) ── */
+  { id: 'harvard-edm', kind: 'med', name: 'Harvard Ed', short: 'Harvard Ed.M.', program: 'Ed.M. · 1 year · Cambridge', monogram: 'H', accent: ['#A51C30', '#1E1E1E'], years: 1,
+    vibe: 'A one-year master’s in education leadership, policy and learning design. Short, intense and expensive.',
+    tuition: 64428, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 full-time Ed.M. tuition (standard budget $106,196)', source: 'gse.harvard.edu 2026-27 Ed.M. Financing Guide' },
+  { id: 'ou-med', kind: 'med', name: 'OU Education', short: 'OU M.Ed.', program: 'M.Ed. · 36 credit hours · Norman (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'Master of Education programs at the Jeannine Rainbolt College of Education, often taken while teaching.',
+    tuition: 9640, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 36 credit hours × ($413.20 resident + $122.35 education fee), 2026-27 rates, over 2 years', source: 'ou.edu/bursar/tuition_fees; OU M.Ed. checksheets' },
+
+  /* ── Arts (MFA) ── */
+  { id: 'yale-mfa', kind: 'mfa', name: 'Yale School of Art', short: 'Yale MFA', program: 'MFA · 2 years · New Haven', monogram: 'Y', accent: ['#00356B', '#286DC0'], years: 2,
+    vibe: 'One of the most selective MFA programs in painting, sculpture, photography and graphic design. Aid is need-based.',
+    tuition: 50198, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 tuition (cost of attendance about $79,900)', source: 'art.yale.edu cost of attendance; catalog.yale.edu' },
+  { id: 'ou-mfa', kind: 'mfa', name: 'OU Fine Arts', short: 'OU MFA', program: 'MFA in Art · 60 credit hours · Norman (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 3, residentOf: 'OK',
+    vibe: 'A three-year studio MFA at the Weitzenhoffer College of Fine Arts. Teaching assistantships can cover much of the tuition, so ask the school.',
+    tuition: 10864, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 60 credit hours × ($413.20 resident + $130 fine arts fee), 2026-27 rates, over 3 years, before any assistantship', source: 'ou.edu/bursar/tuition_fees; OU MFA in Art checksheet' },
+
+  /* ── Social work (MSW) ── */
+  { id: 'michigan-msw', kind: 'msw', name: 'Michigan Social Work', short: 'Michigan MSW', program: 'MSW · 2 years · Ann Arbor (non-resident)', monogram: 'M', accent: ['#00274C', '#FFCB05'], years: 2,
+    vibe: 'A top-ranked social work school with a large field-placement network. Most full-time students get some scholarship.',
+    tuition: 60568, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: Fall 2026 and Winter 2027 non-resident tuition $30,043 per term + $241 fees per term', source: 'ssw.umich.edu 2026 Fall on-campus full-time cost of attendance' },
+  { id: 'columbia-msw', kind: 'msw', name: 'Columbia Social Work', short: 'Columbia MSW', program: 'MSW · 2 years · New York', monogram: 'C', accent: ['#1D4F91', '#9BCBEB'], years: 2,
+    vibe: 'The oldest social work school in the country, in Manhattan, with placements across New York City agencies.',
+    tuition: 63240, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 30 credits a year × $2,108 per credit (2026-27) for the 60-credit MSW', source: 'socialwork.columbia.edu 2026-27 financial aid checklist' },
+  { id: 'ou-msw', kind: 'msw', name: 'OU Social Work', short: 'OU MSW', program: 'MSW · 60 credit hours · Norman (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'The Anne and Henry Zarrow School of Social Work: full time in 2 years, with a certificate in social work with American Indians.',
+    tuition: 15732, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 60 credit hours × ($413.20 resident + $111.20 Arts & Sciences fee), 2026-27 rates, over 2 years', source: 'ou.edu/bursar/tuition_fees; OU MSW degree sheet' },
+
+  /* ── Public health (MPH) ── */
+  { id: 'jhu-mph', kind: 'mph', name: 'Johns Hopkins', short: 'Hopkins MPH', program: 'MPH · 11 months · Baltimore', monogram: 'JH', accent: ['#002D72', '#68ACE5'], years: 1,
+    vibe: 'The best-known public health school. The full-time MPH packs 80 credits into 11 months and asks for prior health work experience.',
+    tuition: 87480, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 full-time MPH tuition, five terms at $17,496', source: 'publichealth.jhu.edu cost of attendance' },
+  { id: 'ou-mph', kind: 'mph', name: 'OU Public Health', short: 'OU MPH', program: 'MPH · 2 years · Oklahoma City (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'The Hudson College of Public Health on the OU Health campus, with a dual MSW/MPH option.',
+    tuition: 13058, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: OU Health 2026-27 MPH estimate, 23 credit hours a year at $432.50 resident plus fees ($30,005 non-resident)', source: 'financialservices.ouhsc.edu TF_AY2027 PHP' },
+
+  /* ── Computing (MS in CS) ── */
+  { id: 'stanford-mscs', kind: 'mscs', name: 'Stanford CS', short: 'Stanford MS CS', program: 'MS in Computer Science · 45 units', monogram: 'S', accent: ['#8C1515', '#4D0A0A'], years: 2,
+    vibe: 'A professional MS in the middle of Silicon Valley. The degree does not include funding.',
+    tuition: 58098, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 5 quarters × $23,239 (2026-27 engineering rate, 11–18 units) over 2 years; the 45 units take 3 to 6 quarters', source: 'studentservices.stanford.edu 2026-27 graduate tuition' },
+  { id: 'gt-mscs', kind: 'mscs', name: 'Georgia Tech CS', short: 'GT MS CS', program: 'MS in Computer Science · on campus (non-resident)', monogram: 'GT', accent: ['#003057', '#B3A369'], years: 2,
+    vibe: 'A top-10 computing school at a public price. Its online OMSCS version costs $227 a credit hour and lets you keep working.',
+    tuition: 33662, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 non-resident graduate rate $16,073 + $758 fees per semester', source: 'bursar.gatech.edu Fall 2026 rates' },
+  { id: 'ou-mscs', kind: 'mscs', name: 'OU Computer Science', short: 'OU MS CS', program: 'MS in Computer Science · Norman (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'The Gallogly College of Engineering’s MS. Research and teaching assistantships can waive tuition.',
+    tuition: 8283, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 30 credit hours × ($413.20 resident + $139 engineering fee), 2026-27 rates, over 2 years', source: 'ou.edu/bursar/tuition_fees' },
+
+  /* ── Engineering (MS) ── */
+  { id: 'stanford-mseng', kind: 'meng', name: 'Stanford Engineering', short: 'Stanford MS Eng.', program: 'MS in Mechanical or Electrical Eng. · 45 units', monogram: 'S', accent: ['#8C1515', '#4D0A0A'], years: 2,
+    vibe: 'A professional engineering MS. Most students pay their own way; some find research assistantships.',
+    tuition: 58098, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 5 quarters × $23,239 (2026-27 engineering rate, 11–18 units) over 2 years', source: 'studentservices.stanford.edu 2026-27 graduate tuition' },
+  { id: 'gt-mseng', kind: 'meng', name: 'Georgia Tech Engineering', short: 'GT MS Eng.', program: 'MS in Mechanical or Electrical Eng. (non-resident)', monogram: 'GT', accent: ['#003057', '#B3A369'], years: 2,
+    vibe: 'Top-5 engineering programs at a public price, close to Atlanta’s aerospace, energy and manufacturing employers.',
+    tuition: 33662, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Reported: 2026-27 non-resident graduate rate $16,073 + $758 fees per semester', source: 'bursar.gatech.edu Fall 2026 rates' },
+  { id: 'ou-mseng', kind: 'meng', name: 'OU Engineering', short: 'OU MS Eng.', program: 'MS in Mechanical or Electrical Eng. · Norman (Oklahoma resident)', monogram: 'OU', accent: ['#841617', '#4A0C0D'], years: 2, residentOf: 'OK',
+    vibe: 'Gallogly College of Engineering master’s degrees, close to Oklahoma’s energy and aerospace employers. Assistantships can waive tuition.',
+    tuition: 8283, coaSingle: 0, coaMarried: 0, stipend: 0, stipendMonths: 0, basis: 'Est.: 30 credit hours × ($413.20 resident + $139 engineering fee), 2026-27 rates, over 2 years', source: 'ou.edu/bursar/tuition_fees' },
+
   { id: 'yale', kind: 'law', name: 'Yale Law', short: 'Yale', program: 'J.D. · New Haven', monogram: 'Y', accent: ['#00356B', '#286DC0'],
     vibe: 'The smallest, most academic elite law school. No grades in 1L, and aid is entirely need-based.',
     tuition: 79318, coaSingle: 112962, coaMarried: 123198, stipend: 0, stipendMonths: 0, basis: 'Reported 2026-27: $40,909/term tuition & fees; married = + spouse on Yale Health ($14,000 vs $3,764)', source: 'law.yale.edu' },
@@ -135,6 +217,23 @@ export const CAREERS: Career[] = [
   { id: 'entry-ms', kind: 'ms', label: 'Entry-level UX', salary: 94447, note: 'Payscale average UX researcher base salary, 2026' },
   { id: 'bigtech', kind: 'phd', label: 'Big Tech UX Research', salary: 200000, note: 'Levels.fyi median total comp, UX Researcher' },
   { id: 'industry', kind: 'phd', label: 'Industry UX', salary: 147028, note: 'Indeed average base salary, UX researcher' },
+  { id: 'mba-us', kind: 'mba', label: 'Corporate role · U.S. MBA hire', salary: 120000, note: 'GMAC 2026 Corporate Recruiters Survey: projected median U.S. starting salary for MBA graduates' },
+  { id: 'mba-top', kind: 'mba', label: 'Consulting · Finance (top-school MBA)', salary: 185000, note: 'Wharton Class of 2025 median base salary; most MBA programs report far less' },
+  { id: 'np', kind: 'msn', label: 'Nurse practitioner', salary: 117990, note: 'BLS May 2025, nurse practitioners: 25th percentile used as starting pay (median $132,300)' },
+  { id: 'health-manager', kind: 'msn', label: 'Nurse leader · Health services manager', salary: 88560, note: 'BLS May 2024, medical and health services managers: 25th percentile (median $117,960); usually needs management experience' },
+  { id: 'teacher', kind: 'med', label: 'High school teacher · PSLF', salary: 59980, note: 'BLS May 2025, secondary school teachers: 25th percentile (median $72,040). Many districts pay more with a master’s', pslf: true },
+  { id: 'instr-coord', kind: 'med', label: 'Instructional coordinator · Curriculum', salary: 60780, note: 'BLS May 2025, instructional coordinators: 25th percentile (median $77,440); usually needs teaching experience' },
+  { id: 'artist', kind: 'mfa', label: 'Working artist · Illustrator', salary: 37565, note: 'BLS May 2025, fine artists: 25th percentile ($18.06/hour; median $55,490). Many artists are self-employed and not counted' },
+  { id: 'art-director', kind: 'mfa', label: 'Art director', salary: 82480, note: 'BLS May 2025, art directors: 25th percentile (median $114,850); usually needs years of design work first' },
+  { id: 'sw-health', kind: 'msw', label: 'Healthcare social worker', salary: 56710, note: 'BLS May 2025, healthcare social workers: 25th percentile (median $67,880)' },
+  { id: 'sw-child', kind: 'msw', label: 'Child & family social worker · PSLF', salary: 48270, note: 'BLS May 2025, child, family and school social workers: 25th percentile (median $59,550); most work for government', pslf: true },
+  { id: 'epi', kind: 'mph', label: 'Epidemiologist · PSLF', salary: 71090, note: 'BLS May 2025, epidemiologists: 25th percentile (median $87,220); most work for state and local health departments', pslf: true },
+  { id: 'health-ed', kind: 'mph', label: 'Health education specialist', salary: 49880, note: 'BLS May 2024, health education specialists: 25th percentile (median $63,000)' },
+  { id: 'swe', kind: 'mscs', label: 'Software developer', salary: 105210, note: 'BLS May 2025, software developers: 25th percentile (median $135,980)' },
+  { id: 'mech-eng', kind: 'meng', label: 'Mechanical engineer', salary: 84130, note: 'BLS May 2025, mechanical engineers: 25th percentile (median $104,110)' },
+  { id: 'elec-eng', kind: 'meng', label: 'Electrical engineer', salary: 92830, note: 'BLS May 2025, electrical engineers: 25th percentile (median $120,630)' },
+  { id: 'civil-eng', kind: 'meng', label: 'Civil engineer', salary: 79930, note: 'BLS May 2025, civil engineers: 25th percentile ($38.43/hour; median $100,840)' },
+
   { id: 'biglaw', kind: 'law', label: 'BigLaw · Corporate · Cravath 2027', salary: 235000, note: 'Top first-year scale set in 2026' },
   { id: 'midlaw', kind: 'law', label: 'Mid-Law', salary: 155000, note: 'NALP median private-practice salary, Class of 2025' },
   { id: 'inhouse', kind: 'law', label: 'Corporate in-house · Business', salary: 100000, note: 'NALP Class of 2025 median for business jobs ($85K–127K middle half)' },
@@ -198,18 +297,66 @@ export const ACCELERATORS: Accelerator[] = [
     detail: '3 months at the $6,278/month U.S. average for UX design interns. Big Tech pays more: Google lists $84K–112K a year for UX engineering interns.', source: 'Salary.com (May 2026); Google posting' },
   { id: 'law1L', label: '1L summer at a big firm', kinds: ['law'], value: 45192, when: 'Summer after 1L',
     detail: 'Some BigLaw firms hire 1Ls through diversity and early-talent programs, paying the $235K scale (about $4,519/week). Replaces the $7,560 public-interest summer.', source: 'Milbank $235K scale, June 2026' },
-  { id: 'freelance', label: 'Freelance or part-time work', kinds: ['phd', 'ms', 'law'], value: 15000, when: 'Every school year',
+  { id: 'freelance', label: 'Freelance or part-time work', kinds: ['phd', 'ms', 'law', ...MASTER_KINDS], value: 15000, when: 'Every school year',
     detail: 'Video editing, motion design, brand content and social campaigns: about $15K a year on top of the side-income slider. Check your program’s rules on outside work first.', source: 'Estimate' },
   { id: 'signon', label: 'Negotiate a sign-on bonus', kinds: ['phd'], value: 30000, when: 'First job',
     detail: 'Levels.fyi reports a $30,000 median sign-on bonus for Meta research scientists. Ph.D. hires have the most leverage.', source: 'Levels.fyi (Meta research scientist)' },
-  { id: 'k401', label: 'Max your 401(k) + employer match', kinds: ['phd', 'ms', 'law'], value: 25500, when: 'Every working year',
+  { id: 'k401', label: 'Max your 401(k) + employer match', kinds: ['phd', 'ms', 'law', ...MASTER_KINDS], value: 25500, when: 'Every working year',
     detail: 'Contribute the 2027 limit of $25,500 before tax. The model adds a 4% employer match and the tax you save.', source: 'IRS IR-2026-136; match is an estimate' },
-  { id: 'frugal', label: 'Live like a student for 3 more years', kinds: ['phd', 'ms', 'law'], value: 40000, when: 'First 3 working years',
+  { id: 'frugal', label: 'Live like a student for 3 more years', kinds: ['phd', 'ms', 'law', ...MASTER_KINDS], value: 40000, when: 'First 3 working years',
     detail: 'Keep spending at $40K instead of $55K (roommates, an older car) for three years and invest the difference.', source: 'Model assumption' },
 ];
 
 export interface RoadStep { when: string; job: string; pay: string; why: string }
 export const ROADMAP: Record<Kind, RoadStep[]> = {
+  mba: [
+    { when: 'Before applying', job: 'Two to five years of full-time work', pay: 'Your salary', why: 'Top MBA programs expect real work experience; it shapes your essays and your network.' },
+    { when: 'MBA year 1', job: 'Recruit for a summer internship in consulting, finance or tech', pay: 'Internship pay', why: 'Most post-MBA offers come from the summer internship.' },
+    { when: 'Summer', job: 'MBA summer associate or intern', pay: 'Paid', why: 'A return offer can settle your job before year 2 starts.' },
+    { when: 'Graduation', job: 'Consultant, finance associate or product manager', pay: '$120K U.S. median · $185K Wharton median', why: 'Pay depends heavily on the school and the field you pick.' },
+  ],
+  msn: [
+    { when: 'Before applying', job: 'Work as a registered nurse', pay: 'RN pay', why: 'NP programs require a BSN and RN license, and many want clinical experience.' },
+    { when: 'School years', job: 'Keep working part-time as an RN if your program allows', pay: 'Hourly', why: 'Cuts how much you borrow.' },
+    { when: 'Clinical rotations', job: 'Supervised NP clinical hours (Duke: 784, OU: 1,216)', pay: 'Unpaid', why: 'Rotations become job leads.' },
+    { when: 'Graduation', job: 'Pass the national NP certification exam, then start as a nurse practitioner', pay: '$118K starting estimate · $132K median', why: 'Clinics and hospitals across the country are hiring NPs.' },
+  ],
+  med: [
+    { when: 'Before or during', job: 'Teach on a certificate or alternative license', pay: 'Teacher pay', why: 'Many M.Ed. students teach while they study, and some districts help pay.' },
+    { when: 'School years', job: 'Coursework, often evenings or summers', pay: 'Keep your salary', why: 'Studying part-time while teaching avoids losing a year of pay.' },
+    { when: 'After the degree', job: 'Move up your district’s master’s pay lane', pay: 'Varies by district', why: 'Check your district’s salary schedule before you enroll.' },
+    { when: 'Later', job: 'Instructional coach, curriculum lead or principal', pay: '$61K starting estimate for coordinators', why: 'Leadership roles usually need teaching years first.' },
+  ],
+  mfa: [
+    { when: 'Before applying', job: 'Build a strong portfolio', pay: 'Freelance', why: 'MFA admission and funding depend on your work, not your grades.' },
+    { when: 'MFA years', job: 'Teaching assistantship if offered', pay: 'Stipend or tuition waiver', why: 'Funded MFAs remove most of the debt risk.' },
+    { when: 'Thesis year', job: 'Graduate exhibition and gallery or studio contacts', pay: '—', why: 'Your thesis show is your launch.' },
+    { when: 'After', job: 'Adjunct teaching, design or studio work, or your own practice', pay: '$38K starting estimate for artists', why: 'Art careers vary widely; plan for side income.' },
+  ],
+  msw: [
+    { when: 'Before applying', job: 'Volunteer or work in a social service agency', pay: 'Varies', why: 'Experience strengthens your application and tells you which field fits.' },
+    { when: 'MSW years', job: 'Field placements (900 hours at OU)', pay: 'Usually unpaid', why: 'Placements often turn into job offers.' },
+    { when: 'Graduation', job: 'Social worker in a hospital, school, agency or government', pay: '$48K–57K starting estimates', why: 'Government and nonprofit jobs qualify for PSLF.' },
+    { when: 'About 2 years later', job: 'Clinical license (LCSW) after supervised practice', pay: 'Higher', why: 'A clinical license opens therapy and private practice work.' },
+  ],
+  mph: [
+    { when: 'Before applying', job: 'Health-related work (Hopkins asks for 2 years of health experience)', pay: 'Varies', why: 'Many MPH programs want some experience first.' },
+    { when: 'MPH years', job: 'Practicum at a health department or nonprofit', pay: 'Sometimes paid', why: 'Public health hiring leans on practicum contacts.' },
+    { when: 'Graduation', job: 'Epidemiologist, health educator or program analyst', pay: '$50K–71K starting estimates', why: 'State and local health departments are the largest employers.' },
+    { when: 'Later', job: 'Program director or health services manager', pay: 'Higher', why: 'Management usually needs a few years of experience.' },
+  ],
+  mscs: [
+    { when: 'Now', job: 'Internships and projects while you finish your bachelor’s', pay: 'Paid internships', why: 'Many CS jobs hire on skills, with or without a master’s.' },
+    { when: 'MS years', job: 'Research or teaching assistantship if offered', pay: 'Stipend or tuition waiver', why: 'Assistantships can cut the cost to near zero.' },
+    { when: 'Summer', job: 'Software engineering internship', pay: 'Paid', why: 'The main route to a full-time offer.' },
+    { when: 'Graduation', job: 'Software developer or machine learning engineer', pay: '$105K starting estimate · $136K median', why: 'Compare against what you would earn starting now with a bachelor’s.' },
+  ],
+  meng: [
+    { when: 'Now', job: 'Co-op or internship while you finish your bachelor’s', pay: 'Paid', why: 'Engineering employers hire bachelor’s graduates directly.' },
+    { when: 'MS years', job: 'Research assistantship if offered', pay: 'Stipend or tuition waiver', why: 'Funded master’s degrees pay off fastest.' },
+    { when: 'Graduation', job: 'Mechanical, electrical or civil engineer', pay: '$80K–93K starting estimates', why: 'A master’s helps most in specialized or research roles.' },
+    { when: 'About 4 years in', job: 'Professional Engineer (PE) license', pay: 'Higher', why: 'A PE matters most in civil and power engineering.' },
+  ],
   phd: [
     { when: 'Now → Fall 2027', job: 'Undergrad research assistant or UX research project at your school', pay: 'Often paid hourly', why: 'Research experience is the #1 factor in Ph.D. admissions.' },
     { when: 'Ph.D. year 1', job: 'Research assistant in your advisor’s lab', pay: 'Your stipend', why: 'Publish early. Papers get you internships.' },
@@ -237,6 +384,22 @@ const li = (q: string): JobLink => ({ label: 'LinkedIn jobs', url: `https://www.
 const indeed = (q: string): JobLink => ({ label: 'Indeed', url: `https://www.indeed.com/jobs?q=${encodeURIComponent(q)}` });
 const NALP: JobLink = { label: 'NALP firm directory', url: 'https://www.nalpdirectory.com' };
 export const CAREER_INFO: Record<string, CareerInfo> = {
+  'mba-top': { short: 'Consulting · Finance', what: 'Strategy consulting, investment banking and private equity jobs that recruit mostly from top MBA programs.', employers: ['McKinsey', 'BCG', 'Bain', 'Goldman Sachs', 'J.P. Morgan'], roles: ['Associate consultant', 'Investment banking associate', 'Private equity associate'], links: [li('MBA associate consultant'), indeed('MBA associate')] },
+  'mba-us': { short: 'Corporate MBA role', what: 'Management, marketing, operations and product roles at companies of every size.', employers: ['Fortune 500 companies', 'Regional banks', 'Energy companies', 'Health systems'], roles: ['Product manager', 'Brand manager', 'Operations manager', 'Financial analyst'], links: [li('MBA product manager'), indeed('MBA manager')] },
+  np: { short: 'Nurse practitioner', what: 'Diagnose and treat patients, order tests and prescribe medicine, alone or with physicians. The scope depends on the state.', employers: ['Primary care clinics', 'Hospitals', 'Urgent care', 'Community health centers'], roles: ['Family nurse practitioner', 'Psychiatric NP', 'Acute care NP'], links: [li('family nurse practitioner'), indeed('nurse practitioner')] },
+  'health-manager': { short: 'Health services manager', what: 'Run clinical departments, practices or care programs.', employers: ['Hospitals', 'Physician groups', 'Nursing facilities', 'Health departments'], roles: ['Nurse manager', 'Clinical director', 'Practice administrator'], links: [li('nurse manager'), indeed('health services manager')] },
+  teacher: { short: 'Teacher', what: 'Teach a subject in a middle or high school. Public school jobs count toward PSLF.', employers: ['Public school districts', 'Charter schools', 'Private schools'], roles: ['High school teacher', 'Middle school teacher', 'Special education teacher'], links: [li('high school teacher'), indeed('teacher')] },
+  'instr-coord': { short: 'Curriculum & instruction', what: 'Design curriculum, coach teachers and measure what students learn.', employers: ['School districts', 'State education departments', 'Ed-tech companies'], roles: ['Instructional coach', 'Curriculum specialist', 'Learning designer'], links: [li('instructional coordinator'), indeed('curriculum specialist')] },
+  'art-director': { short: 'Art director', what: 'Lead the visual style of campaigns, publications, films or products.', employers: ['Ad agencies', 'Publishers', 'Studios', 'In-house brand teams'], roles: ['Art director', 'Creative director', 'Design lead'], links: [li('art director'), indeed('art director')] },
+  artist: { short: 'Working artist', what: 'Make and sell your own work, illustrate, take commissions and often teach.', employers: ['Self-employed', 'Galleries', 'Publishers', 'Colleges (adjunct)'], roles: ['Illustrator', 'Studio artist', 'Adjunct art instructor'], links: [li('illustrator'), indeed('adjunct art instructor')] },
+  'sw-health': { short: 'Healthcare social work', what: 'Help patients and families cope with illness, plan discharges and find services.', employers: ['Hospitals', 'Hospice', 'Clinics', 'Nursing facilities'], roles: ['Medical social worker', 'Hospice social worker', 'Case manager'], links: [li('medical social worker'), indeed('healthcare social worker')] },
+  'sw-child': { short: 'Child & family social work', what: 'Protect children, support families and work with schools. Government jobs qualify for PSLF.', employers: ['State child welfare agencies', 'School districts', 'Nonprofits'], roles: ['Child welfare specialist', 'School social worker', 'Family caseworker'], links: [li('school social worker'), indeed('child welfare social worker')] },
+  epi: { short: 'Epidemiologist', what: 'Track diseases, run studies and turn health data into policy.', employers: ['State and local health departments', 'CDC', 'Hospitals', 'Research universities'], roles: ['Epidemiologist', 'Disease surveillance analyst', 'Research associate'], links: [li('epidemiologist'), indeed('epidemiologist')] },
+  'health-ed': { short: 'Health educator', what: 'Plan and run programs that help communities live healthier lives.', employers: ['Health departments', 'Hospitals', 'Nonprofits', 'Tribal health programs'], roles: ['Health educator', 'Community health program coordinator'], links: [li('health educator'), indeed('health education specialist')] },
+  swe: { short: 'Software developer', what: 'Design and build software, from apps to infrastructure and machine learning systems.', employers: ['Tech companies', 'Banks', 'Health systems', 'Government'], roles: ['Software engineer', 'Machine learning engineer', 'Backend developer'], links: [li('software engineer'), indeed('software developer')] },
+  'mech-eng': { short: 'Mechanical engineer', what: 'Design machines, engines, HVAC systems and products.', employers: ['Aerospace', 'Energy', 'Manufacturing', 'Automotive'], roles: ['Design engineer', 'Mechanical engineer', 'Test engineer'], links: [li('mechanical engineer'), indeed('mechanical engineer')] },
+  'elec-eng': { short: 'Electrical engineer', what: 'Design power systems, electronics and controls.', employers: ['Utilities', 'Aerospace and defense', 'Semiconductors', 'Consulting firms'], roles: ['Electrical engineer', 'Power systems engineer', 'Controls engineer'], links: [li('electrical engineer'), indeed('electrical engineer')] },
+  'civil-eng': { short: 'Civil engineer', what: 'Plan and build roads, bridges, water systems and buildings.', employers: ['Engineering firms', 'State transportation departments', 'Cities', 'Contractors'], roles: ['Civil engineer', 'Structural engineer', 'Transportation engineer'], links: [li('civil engineer'), indeed('civil engineer')] },
   biglaw: {
     short: 'BigLaw',
     what: 'The largest U.S. law firms, often 500+ lawyers. They pay the “Cravath scale,” the top first-year salary, in return for long hours, often about 2,000 billed hours a year.',
@@ -363,24 +526,32 @@ export const TRACK_INFO: Record<Track, { short: string; years: string; what: str
   llm: { short: 'JD + LL.M.', years: '4 yrs', what: 'A JD, then a one-year Master of Laws (LL.M.) to specialize, such as IP, tech or energy law. Adds a year of tuition and no salary.' },
   jdphd: { short: 'JD/PhD', years: '7 yrs', what: 'A JD plus a research PhD in HCI in about 7 years, with the PhD years funded. The strongest route to teaching law or tech-policy research.' },
   sjd: { short: 'SJD', years: '7 yrs', what: 'A JD, then a 1-year LL.M. and the S.J.D., a research doctorate in law. Mainly for academic careers.' },
-  phd: { short: 'Ph.D.', years: '5 yrs', what: 'A funded research doctorate in human-computer interaction: tuition waived, plus a yearly stipend.' },
-  ms: { short: 'Master’s', years: '1–2 yrs', what: 'A professional HCI master’s, the fastest way into UX research or design.' },
+  phd: { short: 'HCI Ph.D.', years: '5 yrs', what: 'A funded research doctorate in human-computer interaction: tuition waived, plus a yearly stipend.' },
+  ms: { short: 'HCI Master’s', years: '1–2 yrs', what: 'A professional HCI master’s, the fastest way into UX research or design.' },
+  mba: { short: 'MBA', years: '2 yrs', what: 'A Master of Business Administration: management, finance and strategy, usually after a few years of work.' },
+  msn: { short: 'Nurse practitioner', years: '3 yrs', what: 'An MSN or BSN-to-DNP that trains registered nurses to become nurse practitioners. You need a BSN and RN license first.' },
+  med: { short: 'M.Ed.', years: '1–2 yrs', what: 'A Master of Education for teachers and school leaders, often taken while teaching.' },
+  mfa: { short: 'MFA', years: '2–3 yrs', what: 'A Master of Fine Arts, the studio degree for artists and the usual credential for teaching art in college.' },
+  msw: { short: 'MSW', years: '2 yrs', what: 'A Master of Social Work, the degree needed for clinical social work and most hospital and school jobs.' },
+  mph: { short: 'MPH', years: '1–2 yrs', what: 'A Master of Public Health for careers in epidemiology, health programs and health policy.' },
+  mscs: { short: 'MS in CS', years: '1–2 yrs', what: 'A Master of Science in Computer Science for software and machine learning roles.' },
+  meng: { short: 'MS in Engineering', years: '2 yrs', what: 'A master’s in mechanical, electrical or civil engineering for specialized and research roles.' },
 };
 
 /* ── About you: goals and stage, asked in onboarding ── */
 export interface Goal { id: string; icon: string; label: string; tracks: Track[]; careers: string[] }
 export const GOALS: Goal[] = [
   { id: 'debt', icon: '🪶', label: 'Keep debt low', tracks: ['jd', 'ms'], careers: [] },
-  { id: 'wealth', icon: '📈', label: 'Build wealth fast', tracks: ['jd', 'jdmba'], careers: ['biglaw', 'bigtech', 'bigtech-ms'] },
-  { id: 'impact', icon: '🤝', label: 'Public service & impact', tracks: ['jd', 'jdmsw', 'jdmpa'], careers: ['pslf', 'defender', 'government'] },
-  { id: 'corporate', icon: '💼', label: 'Corporate & business', tracks: ['jdmba', 'jd'], careers: ['biglaw', 'inhouse', 'midlaw'] },
+  { id: 'wealth', icon: '📈', label: 'Build wealth fast', tracks: ['jd', 'jdmba', 'mba'], careers: ['biglaw', 'bigtech', 'bigtech-ms', 'mba-top'] },
+  { id: 'impact', icon: '🤝', label: 'Public service & impact', tracks: ['jd', 'msw', 'jdmpa'], careers: ['pslf', 'defender', 'government', 'sw-child', 'epi'] },
+  { id: 'corporate', icon: '💼', label: 'Corporate & business', tracks: ['mba', 'jdmba', 'jd'], careers: ['mba-us', 'biglaw', 'inhouse', 'midlaw'] },
   { id: 'courtroom', icon: '⚖️', label: 'Courtroom & criminal law', tracks: ['jd'], careers: ['prosecutor', 'defender'] },
-  { id: 'family', icon: '🏡', label: 'Family & social work', tracks: ['jdmsw'], careers: ['family'] },
+  { id: 'family', icon: '🏡', label: 'Family & social work', tracks: ['msw', 'jdmsw'], careers: ['sw-child', 'family'] },
   { id: 'government', icon: '🏛️', label: 'Government & policy', tracks: ['jdmpa', 'jd'], careers: ['government', 'clerk', 'jag'] },
-  { id: 'health', icon: '🩺', label: 'Health law', tracks: ['jdmph'], careers: ['government', 'inhouse'] },
+  { id: 'health', icon: '🩺', label: 'Health & medicine', tracks: ['msn', 'mph', 'jdmph'], careers: ['np', 'epi', 'government'] },
   { id: 'creative', icon: '🎬', label: 'Entertainment, IP & tech', tracks: ['jd', 'jdm'], careers: ['iptech'] },
-  { id: 'research', icon: '🔬', label: 'Teaching & research', tracks: ['jdphd', 'phd'], careers: ['professor', 'bigtech'] },
-  { id: 'design', icon: '🎨', label: 'Design & UX', tracks: ['ms', 'phd'], careers: ['industry-ms', 'industry'] },
+  { id: 'research', icon: '🔬', label: 'Teaching & research', tracks: ['phd', 'med', 'jdphd'], careers: ['bigtech', 'teacher', 'professor'] },
+  { id: 'design', icon: '🎨', label: 'Design, art & UX', tracks: ['ms', 'mfa', 'phd'], careers: ['industry-ms', 'art-director', 'industry'] },
   { id: 'balance', icon: '🌿', label: 'Work–life balance', tracks: ['jd', 'ms'], careers: ['government', 'inhouse', 'midlaw'] },
 ];
 export const LIFE_STAGES = [
@@ -395,45 +566,45 @@ export interface Profile {
   gpa?: number | null; testType?: 'LSAT' | 'GRE' | 'None'; testTarget?: number | null; applyYear?: number | null;
 }
 export const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
-/** Paths that fit a bachelor's major, and the major's own grad degrees that Bear College doesn't model yet. */
+/** Paths that fit a bachelor's major, and any grad degree for it that Bear College doesn't model yet. */
 const MAJOR_FIT: Record<string, { tracks: Track[]; careers: string[]; notHere?: string }> = {
-  'mass-media': { tracks: ['ms', 'jdm', 'jd'], careers: ['industry-ms', 'iptech'] },
-  communications: { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'] },
-  journalism: { tracks: ['jd', 'ms'], careers: ['iptech', 'government'] },
-  advertising: { tracks: ['ms', 'jdmba'], careers: ['industry-ms', 'inhouse'] },
-  'graphic-design': { tracks: ['ms', 'phd', 'jdm'], careers: ['industry-ms', 'industry'] },
-  'fine-arts': { tracks: ['ms', 'jdm'], careers: ['industry-ms', 'iptech'], notHere: 'an MFA' },
-  'performing-arts': { tracks: ['jd', 'ms'], careers: ['iptech', 'industry-ms'], notHere: 'an MFA' },
-  english: { tracks: ['jd'], careers: ['clerk', 'iptech'] },
-  history: { tracks: ['jd', 'jdmpa'], careers: ['government', 'clerk'] },
+  'mass-media': { tracks: ['ms', 'mfa', 'jd'], careers: ['industry-ms', 'art-director', 'iptech'] },
+  communications: { tracks: ['ms', 'mba', 'jd'], careers: ['industry-ms', 'mba-us', 'iptech'] },
+  journalism: { tracks: ['jd', 'mph', 'ms'], careers: ['iptech', 'health-ed', 'government'] },
+  advertising: { tracks: ['mba', 'ms', 'mfa'], careers: ['mba-us', 'industry-ms', 'art-director'] },
+  'graphic-design': { tracks: ['ms', 'mfa', 'phd'], careers: ['industry-ms', 'art-director', 'industry'] },
+  'fine-arts': { tracks: ['mfa', 'ms'], careers: ['artist', 'art-director', 'industry-ms'] },
+  'performing-arts': { tracks: ['mfa', 'jd'], careers: ['artist', 'iptech'] },
+  english: { tracks: ['jd', 'med', 'mfa'], careers: ['clerk', 'teacher', 'artist'] },
+  history: { tracks: ['jd', 'med', 'jdmpa'], careers: ['government', 'teacher', 'clerk'] },
   philosophy: { tracks: ['jd', 'jdphd'], careers: ['clerk', 'professor'] },
-  'liberal-arts': { tracks: ['jd', 'ms'], careers: ['government'] },
-  'political-science': { tracks: ['jd', 'jdmpa'], careers: ['government', 'clerk'] },
-  'public-policy': { tracks: ['jd', 'jdmpa'], careers: ['government', 'pslf'] },
-  'international-affairs': { tracks: ['jdmpa', 'jd'], careers: ['government', 'biglaw'] },
-  sociology: { tracks: ['jdmsw', 'jd'], careers: ['defender', 'prosecutor'] },
-  psychology: { tracks: ['ms', 'jdmsw', 'phd'], careers: ['industry-ms', 'family'], notHere: 'a counseling or clinical psychology degree' },
-  'social-services': { tracks: ['jdmsw'], careers: ['family', 'pslf'], notHere: 'an MSW on its own' },
-  economics: { tracks: ['jdmba', 'jd'], careers: ['biglaw', 'inhouse'] },
-  finance: { tracks: ['jdmba', 'jd'], careers: ['biglaw', 'inhouse'], notHere: 'an MBA on its own' },
-  accounting: { tracks: ['jdmba', 'jd'], careers: ['inhouse', 'biglaw'], notHere: 'a Master of Accountancy' },
-  marketing: { tracks: ['jdmba', 'ms'], careers: ['inhouse', 'industry-ms'], notHere: 'an MBA on its own' },
-  business: { tracks: ['jdmba', 'jd'], careers: ['inhouse', 'midlaw'], notHere: 'an MBA on its own' },
-  'business-management': { tracks: ['jdmba'], careers: ['inhouse'], notHere: 'an MBA on its own' },
-  'information-systems': { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'] },
-  'computer-science': { tracks: ['ms', 'phd', 'jd'], careers: ['bigtech-ms', 'iptech'], notHere: 'a CS master’s' },
-  'computer-engineering': { tracks: ['jd', 'ms'], careers: ['iptech', 'bigtech-ms'], notHere: 'an engineering master’s' },
-  'mechanical-engineering': { tracks: ['jd'], careers: ['iptech'], notHere: 'an engineering master’s' },
-  'electrical-engineering': { tracks: ['jd'], careers: ['iptech'], notHere: 'an engineering master’s' },
-  'civil-engineering': { tracks: ['jd', 'jdmpa'], careers: ['iptech', 'government'], notHere: 'an engineering master’s' },
-  mathematics: { tracks: ['jd', 'phd'], careers: ['iptech', 'bigtech'] },
-  physics: { tracks: ['jd', 'phd'], careers: ['iptech', 'bigtech'] },
-  chemistry: { tracks: ['jd', 'jdmph'], careers: ['iptech', 'government'] },
-  biology: { tracks: ['jdmph', 'jd'], careers: ['iptech', 'government'], notHere: 'medical school' },
-  nursing: { tracks: ['jdmph'], careers: ['government', 'inhouse'], notHere: 'nursing degrees like an MSN or nurse practitioner' },
-  'health-services': { tracks: ['jdmph'], careers: ['government', 'inhouse'], notHere: 'an MPH or MHA on its own' },
-  architecture: { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'], notHere: 'a Master of Architecture' },
-  education: { tracks: ['jdmsw', 'jd'], careers: ['family', 'government'], notHere: 'a teaching degree like an M.Ed.' },
+  'liberal-arts': { tracks: ['jd', 'med', 'ms'], careers: ['government', 'teacher'] },
+  'political-science': { tracks: ['jd', 'jdmpa', 'mph'], careers: ['government', 'clerk', 'epi'] },
+  'public-policy': { tracks: ['jdmpa', 'mph', 'jd'], careers: ['government', 'epi', 'pslf'] },
+  'international-affairs': { tracks: ['jdmpa', 'jd', 'mba'], careers: ['government', 'biglaw', 'mba-us'] },
+  sociology: { tracks: ['msw', 'mph', 'jd'], careers: ['sw-child', 'health-ed', 'defender'] },
+  psychology: { tracks: ['msw', 'ms', 'phd'], careers: ['sw-health', 'industry-ms', 'industry'], notHere: 'a counseling or clinical psychology degree' },
+  'social-services': { tracks: ['msw', 'jdmsw'], careers: ['sw-child', 'family'] },
+  economics: { tracks: ['mba', 'jd', 'jdmba'], careers: ['mba-us', 'biglaw', 'inhouse'] },
+  finance: { tracks: ['mba', 'jdmba', 'jd'], careers: ['mba-us', 'inhouse', 'biglaw'] },
+  accounting: { tracks: ['mba', 'jdmba'], careers: ['mba-us', 'inhouse'], notHere: 'a Master of Accountancy' },
+  marketing: { tracks: ['mba', 'ms'], careers: ['mba-us', 'industry-ms'] },
+  business: { tracks: ['mba', 'jdmba', 'jd'], careers: ['mba-us', 'inhouse', 'midlaw'] },
+  'business-management': { tracks: ['mba', 'jdmba'], careers: ['mba-us', 'inhouse'] },
+  'information-systems': { tracks: ['mscs', 'ms', 'mba'], careers: ['swe', 'industry-ms', 'mba-us'] },
+  'computer-science': { tracks: ['mscs', 'ms', 'phd'], careers: ['swe', 'bigtech-ms', 'bigtech'] },
+  'computer-engineering': { tracks: ['mscs', 'meng', 'jd'], careers: ['swe', 'elec-eng', 'iptech'] },
+  'mechanical-engineering': { tracks: ['meng', 'mba', 'jd'], careers: ['mech-eng', 'mba-us', 'iptech'] },
+  'electrical-engineering': { tracks: ['meng', 'mscs', 'jd'], careers: ['elec-eng', 'swe', 'iptech'] },
+  'civil-engineering': { tracks: ['meng', 'jdmpa'], careers: ['civil-eng', 'government'] },
+  mathematics: { tracks: ['mscs', 'phd', 'med'], careers: ['swe', 'bigtech', 'teacher'] },
+  physics: { tracks: ['meng', 'mscs', 'phd'], careers: ['elec-eng', 'swe', 'bigtech'] },
+  chemistry: { tracks: ['mph', 'jd', 'meng'], careers: ['epi', 'iptech'] },
+  biology: { tracks: ['mph', 'jdmph'], careers: ['epi', 'government'], notHere: 'medical school' },
+  nursing: { tracks: ['msn', 'mph', 'jdmph'], careers: ['np', 'health-manager', 'epi'] },
+  'health-services': { tracks: ['mph', 'mba', 'jdmph'], careers: ['health-ed', 'mba-us', 'government'], notHere: 'an MHA on its own' },
+  architecture: { tracks: ['ms', 'meng', 'jd'], careers: ['industry-ms', 'civil-eng', 'iptech'], notHere: 'a Master of Architecture' },
+  education: { tracks: ['med', 'msw'], careers: ['teacher', 'instr-coord', 'sw-child'] },
 };
 /** Rank tracks and careers by how many of your goals point to them (earlier in a goal's list counts more),
  *  plus what fits your major, which counts as much as one goal. */
@@ -452,7 +623,7 @@ export function suggestFromGoals(goalIds: string[], field?: string) {
 }
 
 /** One icon per path, matching the goal icons. */
-export const TRACK_ICON: Record<Track, string> = { jd: '⚖️', jdm: '🖥️', jdmba: '💼', jdmsw: '🏡', jdmpa: '🏛️', jdmph: '🩺', llm: '📜', jdphd: '🔬', sjd: '🎓', phd: '🧠', ms: '🎨' };
+export const TRACK_ICON: Record<Track, string> = { jd: '⚖️', jdm: '🖥️', jdmba: '💼', jdmsw: '🏡', jdmpa: '🏛️', jdmph: '🩺', llm: '📜', jdphd: '🔬', sjd: '🎓', phd: '🧠', ms: '🎨', mba: '📊', msn: '🩺', med: '🍎', mfa: '🖌️', msw: '🤲', mph: '🌎', mscs: '💻', meng: '⚙️' };
 
 /* ═══════════ Working now instead of grad school ═══════════
    Early-career median pay (ages 22–27, full-time, bachelor's degree only) by undergraduate major.

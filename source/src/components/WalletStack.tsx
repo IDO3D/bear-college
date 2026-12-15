@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { TRACK_PROGRAM, type School, type Track } from '../data';
+import { TRACK_PROGRAM, isMaster, type School, type Track } from '../data';
 import { fmt, type Result } from '../model';
 import { Crest } from './ui';
 
@@ -84,7 +84,7 @@ export function WalletStack({ schools, results, activeId, track, onSelect, pinne
                   <>
                     <p className="text-[13px] leading-snug opacity-90 mt-3 mb-auto max-w-[46ch]">{s.vibe}</p>
                     <div className="grid grid-cols-2 gap-px rounded-2xl overflow-hidden mt-3" style={{ background: 'rgba(255,255,255,.18)' }}>
-                      <Metric label={s.kind === 'ms' ? 'Tuition per year' : 'Annual tuition'} value={s.kind === 'phd' ? 'Waived' : fmt(s.tuition)} sub={s.kind === 'phd' ? 'Full remission' : s.kind === 'ms' ? `${s.years}-year program · 2026-27` : 'Sticker, 2026-27'} />
+                      <Metric label={isMaster(s.kind) ? 'Tuition per year' : 'Annual tuition'} value={s.kind === 'phd' ? 'Waived' : fmt(s.tuition)} sub={s.kind === 'phd' ? 'Full remission' : isMaster(s.kind) ? `${s.years}-year program · 2026-27` : 'Sticker, 2026-27'} />
                       <Metric label={s.kind === 'phd' ? 'Stipend' : 'Grant / scholarship'} value={fmt(r.grantPerYear)} sub={s.kind === 'phd' ? `${s.stipendMonths}-month stipend` : 'Year 1, your settings'} />
                       <Metric label="Debt at graduation" value={fmt(r.debtAtGrad)} sub={r.debtAtGrad < 1 ? 'No loans needed' : r.privAtGrad > 1 ? `${fmt(r.privAtGrad)} private` : 'All federal'} />
                       <Metric label="Starting pay → Yr-10 net worth" value={`${fmt(r.startingPay)} → ${fmt(r.netWorth10)}`} sub={r.career.label} />

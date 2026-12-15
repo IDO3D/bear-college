@@ -1,4 +1,4 @@
-import { ACCELERATORS, ASSUME, CAREERS, DUALS, LOAN_RULES, PHD_LIVING, kindOf, type AccelId, type Career, type FellowshipId, type School, type Track } from './data';
+import { ACCELERATORS, ASSUME, CAREERS, DUALS, LOAN_RULES, PHD_LIVING, TRACK_SUFFIX, isMaster, kindOf, type Kind, type AccelId, type Career, type FellowshipId, type School, type Track } from './data';
 
 export interface Settings {
   married: boolean;
@@ -13,6 +13,7 @@ export interface Settings {
   careerPhd: string;
   careerLaw: string;
   careerMs: string;
+  careerBy?: Partial<Record<string, string>>; // chosen career for each MBA, nursing, education… degree kind
   salaryOverride: number | null;
   age: number; // age when grad school starts
   targetAge: number; // goal age for $1M
@@ -76,8 +77,16 @@ const amort = (P: number, r: number, n: number) => (P <= 0 ? 0 : (P * r) / (1 - 
 
 export function careerFor(track: Track, s: Settings): Career {
   const k = kindOf(track);
-  const id = k === 'phd' ? s.careerPhd : k === 'ms' ? s.careerMs : s.careerLaw;
+  const id = careerIdFor(k, s);
   return CAREERS.find((c) => c.id === id && c.kind === k) || CAREERS.find((c) => c.kind === k)!;
+}
+/** The career chosen for a degree kind. */
+export function careerIdFor(k: Kind, s: Settings): string | undefined {
+  return k === 'phd' ? s.careerPhd : k === 'ms' ? s.careerMs : k === 'law' ? s.careerLaw : s.careerBy?.[k];
+}
+/** The settings change that picks a career for a degree kind. */
+export function careerPatch(k: Kind, id: string, s: Settings): Partial<Settings> {
+  return k === 'phd' ? { careerPhd: id } : k === 'ms' ? { careerMs: id } : k === 'law' ? { careerLaw: id } : { careerBy: { ...s.careerBy, [k]: id } };
 }
 
 export function accelApplies(id: AccelId, school: School): boolean {
@@ -105,7 +114,7 @@ export function rapAnnual(agi: number, dependents: number): number {
 
 export function simulate(school: School, track: Track, s: Settings, horizon = HORIZON, stopAtMillion = true): Result {
   const isPhd = school.kind === 'phd';
-  const isMs = school.kind === 'ms';
+  const isMs = isMaster(school.kind);
   if (school.kind !== kindOf(track)) track = school.kind === 'law' ? 'jd' : school.kind;
   const on = (id: AccelId) => s.accel.includes(id) && accelApplies(id, school);
   const schoolYears = isPhd ? 5 : isMs ? school.years ?? 2 : track === 'jdm' || track === 'llm' || !!DUALS[track] ? 4 : track === 'jdphd' || track === 'sjd' ? 7 : 3;
@@ -191,7 +200,7 @@ export function simulate(school: School, track: Track, s: Settings, horizon = HO
         priv += (gap - f) * (1 + privR / 2);
         borrowed = gap;
       } else { saved = -gap; inv += saved; }
-      const phase = isPhd ? `Ph.D. yr ${y + 1}` : isMs ? `Master’s yr ${y + 1}` : track === 'jdm' && y === 3 ? 'Master’s yr' : DUALS[track] && y === 3 ? `${DUALS[track]!.deg} yr`
+      const phase = isPhd ? `Ph.D. yr ${y + 1}` : isMs ? `${school.kind === 'ms' ? 'Master’s' : TRACK_SUFFIX[school.kind as Track].trim()} yr ${y + 1}` : track === 'jdm' && y === 3 ? 'Master’s yr' : DUALS[track] && y === 3 ? `${DUALS[track]!.deg} yr`
         : track === 'jdphd' && y >= 3 ? `Ph.D. yr ${y - 2}` : (track === 'sjd' || track === 'llm') && y === 3 ? 'LL.M.' : track === 'sjd' && y > 3 ? `S.J.D. yr ${y - 3}` : `${y + 1}L`;
       row = { year: y + 1, age: s.age + y, phase, income: earned, incomeNote: notes.join(' + ') || '—', spouse, grants: credit,
         taxes, school: tuitionDue, living, childcare, loanPayments: 0, borrowed, saved, growth, investments: inv, loanBalance: fed + priv, netWorth: inv - fed - priv };

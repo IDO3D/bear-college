@@ -48,7 +48,7 @@ export function RoadToMillion({ active, track, series, s, setS }: Props) {
     <section className="mt-10" data-tour="million">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
-          <div className="eyebrow mb-1.5">Road to $1 million · {r.school.short}{kind === 'law' ? (track === 'jdm' ? ' JD-Master’s' : TRACK_SUFFIX[track]) : kind === 'ms' ? '' : ' Ph.D.'}</div>
+          <div className="eyebrow mb-1.5">Road to $1 million · {r.school.short}{kind === 'law' ? (track === 'jdm' ? ' JD-Master’s' : TRACK_SUFFIX[track]) : kind === 'ms' ? '' : kind === 'phd' ? ' Ph.D.' : TRACK_SUFFIX[kind]}</div>
           <h2 className="text-[30px] sm:text-[36px] font-semibold tracking-[-0.02em] leading-tight" data-testid="million-headline">
             {yearsTo ? <>You reach <span style={{ color: 'var(--accent)' }}>$1M</span> at age <span className="tnum">{r.millionAge}</span></> : <>$1M isn’t reached by age {s.age + r.rows.length}</>}
           </h2>
