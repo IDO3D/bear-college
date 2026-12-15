@@ -6,7 +6,9 @@ import { exportPlanPdf } from './report';
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Line, ReferenceArea, ReferenceLine, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
+import { schoolForState } from './home';
+import { STATE_NAMES } from './components/Account';
+import { ACCELERATORS, CAREERS, DUALS, GOALS, LIFE_STAGES, US_STATES, TRACK_ICON, suggestFromGoals, type Profile, CAREER_INFO, ROADMAP, SCHOOLS, TRACK_INFO, TRACK_SUFFIX, kindOf, BACHELOR_MAJORS, matchMajor, type AccelId, type FellowshipId, type School, type Track } from './data';
 import { accelApplies, crossoverAge, fmt, fmtFull, fmtPct, GRADE_AGE, roiGrade, simulate, simulateWorkNow, type Result, type Settings, type YearRow } from './model';
 import { GradeChip, WorkNowCard, type WorkNowView } from './components/WorkNow';
 import { LawPaths, Loans, Method, Scholarships, type PathStat } from './components/Drawer';
@@ -254,7 +256,7 @@ export default function App() {
       <NetworkStatus />
 
       {!onboarded && (
-        <Onboarding track={track} setTrack={setTrack} active={active} schools={schools} setActive={setActive} s={s} setS={setS} userName={userName} setUserName={setUserName} profile={profile} setProfile={setProfile} onLogin={() => { setOnboarded(true); setTab('plan'); setSheet('account'); }}
+        <Onboarding track={track} setTrack={setTrack} active={active} schools={schools} setActive={setActive} s={s} setS={setS} userName={userName} setUserName={setUserName} profile={profile} setProfile={setProfile} switchOu={switchOu} onLogin={() => { setOnboarded(true); setTab('plan'); setSheet('account'); }}
           finish={() => { setOnboarded(true); setTab('plan'); }} />
       )}
 
@@ -437,8 +439,8 @@ function NetworkStatus() {
 }
 
 
-function Onboarding({ track, setTrack, active, schools, setActive, s, setS, finish, userName, setUserName, profile, setProfile, onLogin }: {
-  onLogin: () => void;
+function Onboarding({ track, setTrack, active, schools, setActive, s, setS, finish, userName, setUserName, profile, setProfile, onLogin, switchOu }: {
+  onLogin: () => void; switchOu: (res: boolean) => void;
   track: Track; setTrack: (t: Track) => void; active: Result; schools: School[]; setActive: (id: string) => void;
   s: Settings; setS: React.Dispatch<React.SetStateAction<Settings>>; finish: () => void; userName: string; setUserName: (v: string) => void;
   profile: Profile; setProfile: React.Dispatch<React.SetStateAction<Profile>>;
@@ -450,7 +452,7 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
   const careerId = s[careerKey];
   const career = careers.find((c) => c.id === careerId) ?? careers[0];
   const steps = 5;
-  const sug = suggestFromGoals(profile.goals);
+  const sug = suggestFromGoals(profile.goals, profile.field);
   const lawCareer = sug.careers.find((id) => CAREERS.some((c) => c.id === id && c.kind === 'law'));
   const next = () => {
     if (step === 1 && sug.tracks[0]) {
@@ -463,6 +465,14 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
   };
   const toggleGoal = (id: string) => setProfile((p) => ({ ...p, goals: p.goals.includes(id) ? p.goals.filter((g) => g !== id) : [...p.goals, id] }));
   const sc = active.school;
+  const picked = useRef(false); // the person tapped a school themselves
+  const home = profile.homeState ? schoolForState(kind, profile.homeState) : null;
+  const applyHome = (st: string) => {
+    if (st) switchOu(st === 'OK');
+    const h = st ? schoolForState(kind, st) : null;
+    if (h && !picked.current) setActive(h.id);
+  };
+  useEffect(() => { if (step === 3 && profile.homeState) applyHome(profile.homeState); }, [step, kind]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="relative z-10 mx-auto flex flex-col px-5 top-clear" style={{ maxWidth: 520, height: '100dvh', paddingBottom: 'max(18px, env(safe-area-inset-bottom))' }}>
       <div className="flex items-center gap-1.5 mb-5 shrink-0">
@@ -516,7 +526,8 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
               <div className="glass !rounded-2xl p-4 mt-4" data-testid="goal-suggest">
                 <div className="eyebrow mb-1">Suggested for you</div>
                 <div className="text-[15px] font-semibold">{TRACKS.find((t) => t.value === sug.tracks[0])?.long}{lawCareer && kindOf(sug.tracks[0]) === 'law' ? ` → ${CAREER_INFO[DUALS[sug.tracks[0]]?.career ?? lawCareer]?.short ?? ''}` : ''}</div>
-                <div className="text-[12.5px] mt-1" style={{ color: 'var(--ink-3)' }}>Based on your goals. Continue to see it, or pick something else on the next screens.</div>
+                <div className="text-[12.5px] mt-1" style={{ color: 'var(--ink-3)' }}>Based on {profile.goals.length > 0 ? 'your goals' : ''}{profile.goals.length > 0 && sug.major ? ' and ' : ''}{sug.major ? `your ${sug.major.toLowerCase()} major` : ''}. Continue to see it, or pick something else on the next screens.</div>
+                {sug.notHere && <div className="text-[12.5px] mt-2 leading-snug" style={{ color: 'var(--ink-3)' }} data-testid="suggest-nothere">Bear College covers law and HCI paths today, so it can’t show {sug.notHere} yet.</div>}
               </div>
             )}
           </>
@@ -540,9 +551,25 @@ function Onboarding({ track, setTrack, active, schools, setActive, s, setS, fini
         {step === 3 && (
           <>
             <ObHead eyebrow="Question 3 of 4" title="Pick a school to start with." note="You can compare the others later." />
+            <label className="block mb-4">
+              <span className="eyebrow block mb-2">Your home state <span className="normal-case tracking-normal font-normal" style={{ color: 'var(--ink-3)' }}>(sets in-state tuition and a nearby school)</span></span>
+              <span className="relative block">
+                <select value={profile.homeState ?? ''} onChange={(e) => { const st = e.target.value; picked.current = false; setProfile((p) => ({ ...p, homeState: st })); applyHome(st); }}
+                  className="w-full rounded-2xl px-4 py-3 pr-10 text-[16px] outline-none hairline appearance-none" data-testid="ob-home-state" aria-label="Your home state"
+                  style={{ background: 'rgb(var(--fg-rgb) / .04)', color: profile.homeState ? 'var(--ink)' : 'var(--ink-3)', WebkitAppearance: 'none' }}>
+                  <option value="">Choose a state</option>{US_STATES.map((st) => <option key={st} value={st}>{STATE_NAMES[st] ?? st}</option>)}
+                </select>
+                <span aria-hidden="true" className="absolute right-4 top-1/2 -translate-y-1/2 text-[12px]" style={{ color: 'var(--ink-3)' }}>▾</span>
+              </span>
+              {home && (
+                <span className="block text-[12.5px] mt-1.5" style={{ color: 'var(--ink-3)' }} data-testid="ob-home-note">
+                  {home.inState ? `Starting you at ${SCHOOLS.find((x) => x.id === home.id)?.name}, in your state.` : `No ${kind === 'law' ? 'law school' : 'program'} in your state here yet. Starting you at the nearest, ${SCHOOLS.find((x) => x.id === home.id)?.name}.`}
+                </span>
+              )}
+            </label>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="School">
               {schools.map((x) => (
-                <Tile key={x.id} on={sc.id === x.id} onPick={() => setActive(x.id)} testId={`ob-${x.id}`} compact
+                <Tile key={x.id} on={sc.id === x.id} onPick={() => { picked.current = true; setActive(x.id); }} testId={`ob-${x.id}`} compact
                   top={<LogoSlot school={x} size={38} round />} label={x.short} />
               ))}
             </div>

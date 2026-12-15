@@ -395,15 +395,60 @@ export interface Profile {
   gpa?: number | null; testType?: 'LSAT' | 'GRE' | 'None'; testTarget?: number | null; applyYear?: number | null;
 }
 export const US_STATES = ['AL','AK','AZ','AR','CA','CO','CT','DE','DC','FL','GA','HI','ID','IL','IN','IA','KS','KY','LA','ME','MD','MA','MI','MN','MS','MO','MT','NE','NV','NH','NJ','NM','NY','NC','ND','OH','OK','OR','PA','RI','SC','SD','TN','TX','UT','VT','VA','WA','WV','WI','WY'];
-/** Rank tracks and careers by how many of your goals point to them (earlier in a goal's list counts more). */
-export function suggestFromGoals(goalIds: string[]) {
+/** Paths that fit a bachelor's major, and the major's own grad degrees that Bear College doesn't model yet. */
+const MAJOR_FIT: Record<string, { tracks: Track[]; careers: string[]; notHere?: string }> = {
+  'mass-media': { tracks: ['ms', 'jdm', 'jd'], careers: ['industry-ms', 'iptech'] },
+  communications: { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'] },
+  journalism: { tracks: ['jd', 'ms'], careers: ['iptech', 'government'] },
+  advertising: { tracks: ['ms', 'jdmba'], careers: ['industry-ms', 'inhouse'] },
+  'graphic-design': { tracks: ['ms', 'phd', 'jdm'], careers: ['industry-ms', 'industry'] },
+  'fine-arts': { tracks: ['ms', 'jdm'], careers: ['industry-ms', 'iptech'], notHere: 'an MFA' },
+  'performing-arts': { tracks: ['jd', 'ms'], careers: ['iptech', 'industry-ms'], notHere: 'an MFA' },
+  english: { tracks: ['jd'], careers: ['clerk', 'iptech'] },
+  history: { tracks: ['jd', 'jdmpa'], careers: ['government', 'clerk'] },
+  philosophy: { tracks: ['jd', 'jdphd'], careers: ['clerk', 'professor'] },
+  'liberal-arts': { tracks: ['jd', 'ms'], careers: ['government'] },
+  'political-science': { tracks: ['jd', 'jdmpa'], careers: ['government', 'clerk'] },
+  'public-policy': { tracks: ['jd', 'jdmpa'], careers: ['government', 'pslf'] },
+  'international-affairs': { tracks: ['jdmpa', 'jd'], careers: ['government', 'biglaw'] },
+  sociology: { tracks: ['jdmsw', 'jd'], careers: ['defender', 'prosecutor'] },
+  psychology: { tracks: ['ms', 'jdmsw', 'phd'], careers: ['industry-ms', 'family'], notHere: 'a counseling or clinical psychology degree' },
+  'social-services': { tracks: ['jdmsw'], careers: ['family', 'pslf'], notHere: 'an MSW on its own' },
+  economics: { tracks: ['jdmba', 'jd'], careers: ['biglaw', 'inhouse'] },
+  finance: { tracks: ['jdmba', 'jd'], careers: ['biglaw', 'inhouse'], notHere: 'an MBA on its own' },
+  accounting: { tracks: ['jdmba', 'jd'], careers: ['inhouse', 'biglaw'], notHere: 'a Master of Accountancy' },
+  marketing: { tracks: ['jdmba', 'ms'], careers: ['inhouse', 'industry-ms'], notHere: 'an MBA on its own' },
+  business: { tracks: ['jdmba', 'jd'], careers: ['inhouse', 'midlaw'], notHere: 'an MBA on its own' },
+  'business-management': { tracks: ['jdmba'], careers: ['inhouse'], notHere: 'an MBA on its own' },
+  'information-systems': { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'] },
+  'computer-science': { tracks: ['ms', 'phd', 'jd'], careers: ['bigtech-ms', 'iptech'], notHere: 'a CS master’s' },
+  'computer-engineering': { tracks: ['jd', 'ms'], careers: ['iptech', 'bigtech-ms'], notHere: 'an engineering master’s' },
+  'mechanical-engineering': { tracks: ['jd'], careers: ['iptech'], notHere: 'an engineering master’s' },
+  'electrical-engineering': { tracks: ['jd'], careers: ['iptech'], notHere: 'an engineering master’s' },
+  'civil-engineering': { tracks: ['jd', 'jdmpa'], careers: ['iptech', 'government'], notHere: 'an engineering master’s' },
+  mathematics: { tracks: ['jd', 'phd'], careers: ['iptech', 'bigtech'] },
+  physics: { tracks: ['jd', 'phd'], careers: ['iptech', 'bigtech'] },
+  chemistry: { tracks: ['jd', 'jdmph'], careers: ['iptech', 'government'] },
+  biology: { tracks: ['jdmph', 'jd'], careers: ['iptech', 'government'], notHere: 'medical school' },
+  nursing: { tracks: ['jdmph'], careers: ['government', 'inhouse'], notHere: 'nursing degrees like an MSN or nurse practitioner' },
+  'health-services': { tracks: ['jdmph'], careers: ['government', 'inhouse'], notHere: 'an MPH or MHA on its own' },
+  architecture: { tracks: ['ms', 'jd'], careers: ['industry-ms', 'iptech'], notHere: 'a Master of Architecture' },
+  education: { tracks: ['jdmsw', 'jd'], careers: ['family', 'government'], notHere: 'a teaching degree like an M.Ed.' },
+};
+/** Rank tracks and careers by how many of your goals point to them (earlier in a goal's list counts more),
+ *  plus what fits your major, which counts as much as one goal. */
+export function suggestFromGoals(goalIds: string[], field?: string) {
   const t: Record<string, number> = {}, c: Record<string, number> = {};
-  GOALS.filter((g) => goalIds.includes(g.id)).forEach((g) => {
-    g.tracks.forEach((x, i) => { t[x] = (t[x] ?? 0) + 3 - Math.min(i, 2); });
-    g.careers.forEach((x, i) => { c[x] = (c[x] ?? 0) + 3 - Math.min(i, 2); });
-  });
+  const add = (tracks: string[], careers: string[]) => {
+    tracks.forEach((x, i) => { t[x] = (t[x] ?? 0) + 3 - Math.min(i, 2); });
+    careers.forEach((x, i) => { c[x] = (c[x] ?? 0) + 3 - Math.min(i, 2); });
+  };
+  GOALS.filter((g) => goalIds.includes(g.id)).forEach((g) => add(g.tracks, g.careers));
+  const major = field?.trim() ? matchMajor(field) : null;
+  const fit = major && major.id !== 'all' ? MAJOR_FIT[major.id] : undefined;
+  if (fit) { add(fit.tracks, fit.careers); t[fit.tracks[0]] += 0.5; } // the major breaks a tie
   const rank = (o: Record<string, number>) => Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  return { tracks: rank(t) as Track[], careers: rank(c) };
+  return { tracks: rank(t) as Track[], careers: rank(c), major: fit ? major!.label : null, notHere: fit?.notHere ?? null };
 }
 
 /** One icon per path, matching the goal icons. */
